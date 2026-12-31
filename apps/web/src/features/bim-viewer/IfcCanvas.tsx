@@ -6,7 +6,7 @@ import { Grid, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { AlertTriangle, Box, Loader2, RefreshCw } from "lucide-react";
 
-const DEFAULT_WASM_PATH = "https://cdn.jsdelivr.net/npm/web-ifc@0.0.81/";
+const DEFAULT_WASM_PATH = "/wasm/";
 
 const CATEGORY_COLORS: Record<string, string> = {
   IFCCOLUMN: "#38bdf8",

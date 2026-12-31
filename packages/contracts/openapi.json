@@ -873,6 +873,1508 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/bim/upload": {
+      "post": {
+        "tags": [
+          "bim"
+        ],
+        "summary": "Upload Ifc Model",
+        "operationId": "upload_ifc_model_api_v1_projects__project_id__revisions__revision_id__bim_upload_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_ifc_model_api_v1_projects__project_id__revisions__revision_id__bim_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BimUploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/bim/generate-concept": {
+      "post": {
+        "tags": [
+          "bim"
+        ],
+        "summary": "Generate Concept Bim Model",
+        "operationId": "generate_concept_bim_model_api_v1_projects__project_id__revisions__revision_id__bim_generate_concept_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConceptBuildingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BimGenerateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/bim/model": {
+      "get": {
+        "tags": [
+          "bim"
+        ],
+        "summary": "Get Active Bim Model",
+        "operationId": "get_active_bim_model_api_v1_projects__project_id__revisions__revision_id__bim_model_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BimModelResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/bim/artifact": {
+      "get": {
+        "tags": [
+          "bim"
+        ],
+        "summary": "Download Bim Artifact",
+        "operationId": "download_bim_artifact_api_v1_projects__project_id__revisions__revision_id__bim_artifact_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/calc-runs/{calc_run_id}": {
+      "get": {
+        "tags": [
+          "validation"
+        ],
+        "summary": "Get Calc Run",
+        "description": "Return full calculation transparency envelope and approval history.",
+        "operationId": "get_calc_run_api_v1_projects__project_id__calc_runs__calc_run_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "calc_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Calc Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalcRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/review-queue": {
+      "get": {
+        "tags": [
+          "validation"
+        ],
+        "summary": "Get Review Queue",
+        "description": "List calculation runs awaiting licensed engineer review.",
+        "operationId": "get_review_queue_api_v1_projects__project_id__review_queue_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewQueueItem"
+                  },
+                  "title": "Response Get Review Queue Api V1 Projects  Project Id  Review Queue Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/calc-runs/{calc_run_id}/decisions": {
+      "post": {
+        "tags": [
+          "validation"
+        ],
+        "summary": "Submit Approval Decision",
+        "description": "Record an append-only engineer approval or rejection decision.",
+        "operationId": "submit_approval_decision_api_v1_projects__project_id__calc_runs__calc_run_id__decisions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "calc_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Calc Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRecordResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/gis/footprints/check": {
+      "post": {
+        "tags": [
+          "gis"
+        ],
+        "summary": "Check Footprint Setbacks",
+        "description": "Run CRS-safe Shapely/PyProj containment & setback check and persist the CalculationEnvelope.",
+        "operationId": "check_footprint_setbacks_api_v1_projects__project_id__revisions__revision_id__gis_footprints_check_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetbackCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/gis/features": {
+      "get": {
+        "tags": [
+          "gis"
+        ],
+        "summary": "Get Gis Features",
+        "description": "Return persisted GeoJSON FeatureCollection in WGS84 (empty when no GIS data uploaded).",
+        "operationId": "get_gis_features_api_v1_projects__project_id__revisions__revision_id__gis_features_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GisFeatureCollectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/gis/external-hazards": {
+      "post": {
+        "tags": [
+          "gis"
+        ],
+        "summary": "External Hazards Not Configured",
+        "description": "Honest stub: never fabricate external cadastral, seismic, flood, or soil hazard results.",
+        "operationId": "external_hazards_not_configured_api_v1_projects__project_id__revisions__revision_id__gis_external_hazards_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/checks/beam-2d": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Beam 2D Check",
+        "description": "Execute unit-checked 2D determinate Euler-Bernoulli beam equilibrium & optional deflection check.",
+        "operationId": "run_beam_2d_check_api_v1_projects__project_id__revisions__revision_id__structural_checks_beam_2d_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Beam2DCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/checks/tributary-loads": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Tributary Load Check",
+        "description": "Compile unfactored gravity line load from explicit user-supplied area loads and tributary width.",
+        "operationId": "run_tributary_load_check_api_v1_projects__project_id__revisions__revision_id__structural_checks_tributary_loads_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TributaryLoadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/code-design": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Code Design Not Configured",
+        "description": "Honest stub: never invent code-compliant RC/steel/foundation design outputs.",
+        "operationId": "code_design_not_configured_api_v1_projects__project_id__revisions__revision_id__structural_code_design_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/qto/extract": {
+      "post": {
+        "tags": [
+          "qto_cost"
+        ],
+        "summary": "Extract Qto For Revision",
+        "operationId": "extract_qto_for_revision_api_v1_projects__project_id__revisions__revision_id__qto_extract_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QtoExtractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/qto/lines": {
+      "get": {
+        "tags": [
+          "qto_cost"
+        ],
+        "summary": "List Qto Lines",
+        "operationId": "list_qto_lines_api_v1_projects__project_id__revisions__revision_id__qto_lines_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "metric_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Metric Name"
+            }
+          },
+          {
+            "name": "storey_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Storey Name"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QtoLineItemResponse"
+                  },
+                  "title": "Response List Qto Lines Api V1 Projects  Project Id  Revisions  Revision Id  Qto Lines Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/cost-catalogs": {
+      "post": {
+        "tags": [
+          "qto_cost"
+        ],
+        "summary": "Create Cost Catalog",
+        "operationId": "create_cost_catalog_api_v1_projects__project_id__cost_catalogs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostCatalogCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCatalogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/cost-estimates": {
+      "post": {
+        "tags": [
+          "qto_cost"
+        ],
+        "summary": "Create Cost Estimate",
+        "operationId": "create_cost_estimate_api_v1_projects__project_id__revisions__revision_id__cost_estimates_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostEstimateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/schedules": {
+      "post": {
+        "tags": [
+          "schedule_4d"
+        ],
+        "summary": "Create Schedule",
+        "operationId": "create_schedule_api_v1_projects__project_id__revisions__revision_id__schedules_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/{schedule_id}/tasks": {
+      "post": {
+        "tags": [
+          "schedule_4d"
+        ],
+        "summary": "Create Task",
+        "operationId": "create_task_api_v1_schedules__schedule_id__tasks_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Schedule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/{schedule_id}/dependencies": {
+      "post": {
+        "tags": [
+          "schedule_4d"
+        ],
+        "summary": "Create Dependency",
+        "operationId": "create_dependency_api_v1_schedules__schedule_id__dependencies_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Schedule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DependencyCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DependencyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/{schedule_id}/compute-cpm": {
+      "post": {
+        "tags": [
+          "schedule_4d"
+        ],
+        "summary": "Run Compute Cpm",
+        "operationId": "run_compute_cpm_api_v1_schedules__schedule_id__compute_cpm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Schedule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CpmResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/{schedule_id}/timeline-state": {
+      "get": {
+        "tags": [
+          "schedule_4d"
+        ],
+        "summary": "Get Timeline State",
+        "operationId": "get_timeline_state_api_v1_schedules__schedule_id__timeline_state_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Schedule Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineStateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/assistant/query": {
+      "post": {
+        "tags": [
+          "ai_assistant"
+        ],
+        "summary": "Query Assistant",
+        "description": "Execute a deterministic read-only grounded query with strict safety refusals.",
+        "operationId": "query_assistant_api_v1_projects__project_id__revisions__revision_id__assistant_query_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantQueryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/modules/status": {
       "get": {
         "tags": [
@@ -1057,6 +2559,183 @@
   },
   "components": {
     "schemas": {
+      "ApprovalDecisionRequest": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED_BY_ENGINEER",
+              "REJECTED_BY_ENGINEER"
+            ],
+            "title": "Decision"
+          },
+          "reviewed_inputs_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "title": "Reviewed Inputs Hash"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "reviewed_inputs_hash",
+          "rationale"
+        ],
+        "title": "ApprovalDecisionRequest",
+        "description": "Engineer approval or rejection payload bound cryptographically to inputs_hash."
+      },
+      "ApprovalRecordResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "calc_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Calc Run Id"
+          },
+          "reviewed_inputs_hash": {
+            "type": "string",
+            "title": "Reviewed Inputs Hash"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "reviewer_user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewer User Id"
+          },
+          "reviewer_role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "license_ref_snapshot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Ref Snapshot"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "revision_id",
+          "calc_run_id",
+          "reviewed_inputs_hash",
+          "decision",
+          "reviewer_user_id",
+          "reviewer_role",
+          "rationale",
+          "decided_at"
+        ],
+        "title": "ApprovalRecordResponse",
+        "description": "Serialized append-only engineer approval decision record."
+      },
+      "AssistantQueryRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "description": "Read-only query about persisted project revision facts."
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AssistantQueryRequest",
+        "description": "Natural-language question scoped to a project revision."
+      },
+      "AssistantQueryResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "DETERMINISTIC_READ_ONLY",
+            "title": "Mode",
+            "default": "DETERMINISTIC_READ_ONLY"
+          },
+          "answered": {
+            "type": "boolean",
+            "title": "Answered"
+          },
+          "refused": {
+            "type": "boolean",
+            "title": "Refused"
+          },
+          "refusal_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Reason"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationItem"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "external_llm_configured": {
+            "type": "boolean",
+            "title": "External Llm Configured",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "answered",
+          "refused",
+          "answer"
+        ],
+        "title": "AssistantQueryResponse",
+        "description": "Honest response envelope for deterministic read-only grounded queries."
+      },
       "AuditEventResponse": {
         "properties": {
           "id": {
@@ -1159,6 +2838,404 @@
           "created_at"
         ],
         "title": "AuditEventResponse"
+      },
+      "Beam2DCheckRequest": {
+        "properties": {
+          "support_type": {
+            "$ref": "#/components/schemas/SupportType"
+          },
+          "span_value": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Span Value"
+          },
+          "span_unit": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Span Unit"
+          },
+          "uniform_load_value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Uniform Load Value"
+          },
+          "uniform_load_unit": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Uniform Load Unit"
+          },
+          "elastic_modulus_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elastic Modulus Value"
+          },
+          "elastic_modulus_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elastic Modulus Unit"
+          },
+          "inertia_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inertia Value"
+          },
+          "inertia_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inertia Unit"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "support_type",
+          "span_value",
+          "span_unit",
+          "uniform_load_value",
+          "uniform_load_unit"
+        ],
+        "title": "Beam2DCheckRequest",
+        "description": "Explicit user-supplied inputs for a 2D determinate Euler-Bernoulli beam check."
+      },
+      "BimGenerateResponse": {
+        "properties": {
+          "bim_model": {
+            "$ref": "#/components/schemas/BimModelResponse"
+          },
+          "artifact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Artifact Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "data_origin": {
+            "$ref": "#/components/schemas/DataOrigin",
+            "default": "PARAMETRIC_GENERATOR_UNVERIFIED"
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus",
+            "default": "NOT_RUN"
+          },
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          },
+          "sync_summary": {
+            "$ref": "#/components/schemas/BimRevisionSyncSummary"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bim_model",
+          "artifact_id",
+          "sha256",
+          "size_bytes",
+          "original_filename",
+          "summary",
+          "sync_summary"
+        ],
+        "title": "BimGenerateResponse",
+        "description": "Response envelope for conceptual IFC4 generation and persistence."
+      },
+      "BimModelResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "artifact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Artifact Id"
+          },
+          "ifc_schema": {
+            "type": "string",
+            "title": "Ifc Schema"
+          },
+          "spatial_tree_json": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Spatial Tree Json"
+          },
+          "element_count": {
+            "type": "integer",
+            "title": "Element Count"
+          },
+          "length_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Unit"
+          },
+          "area_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Unit"
+          },
+          "volume_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Unit"
+          },
+          "parser_engine": {
+            "type": "string",
+            "title": "Parser Engine"
+          },
+          "parse_warnings_json": {
+            "items": {},
+            "type": "array",
+            "title": "Parse Warnings Json"
+          },
+          "counts_by_category": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Category"
+          },
+          "counts_by_storey": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Storey"
+          },
+          "data_origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "original_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Filename"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "revision_id",
+          "artifact_id",
+          "ifc_schema",
+          "spatial_tree_json",
+          "element_count",
+          "parser_engine",
+          "created_at"
+        ],
+        "title": "BimModelResponse",
+        "description": "Active BIM model metadata, units, spatial hierarchy, counts, and parse warnings."
+      },
+      "BimRevisionSyncSummary": {
+        "properties": {
+          "added_count": {
+            "type": "integer",
+            "title": "Added Count"
+          },
+          "modified_count": {
+            "type": "integer",
+            "title": "Modified Count"
+          },
+          "removed_count": {
+            "type": "integer",
+            "title": "Removed Count"
+          },
+          "unchanged_count": {
+            "type": "integer",
+            "title": "Unchanged Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added_count",
+          "modified_count",
+          "removed_count",
+          "unchanged_count"
+        ],
+        "title": "BimRevisionSyncSummary",
+        "description": "Element change counts produced when syncing an IFC model into a revision."
+      },
+      "BimUploadResponse": {
+        "properties": {
+          "bim_model": {
+            "$ref": "#/components/schemas/BimModelResponse"
+          },
+          "artifact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Artifact Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "data_origin": {
+            "$ref": "#/components/schemas/DataOrigin"
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus",
+            "default": "NOT_RUN"
+          },
+          "sync_summary": {
+            "$ref": "#/components/schemas/BimRevisionSyncSummary"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bim_model",
+          "artifact_id",
+          "sha256",
+          "size_bytes",
+          "original_filename",
+          "data_origin",
+          "sync_summary"
+        ],
+        "title": "BimUploadResponse",
+        "description": "Response envelope for multipart IFC file upload and revision synchronization."
+      },
+      "Body_upload_ifc_model_api_v1_projects__project_id__revisions__revision_id__bim_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_ifc_model_api_v1_projects__project_id__revisions__revision_id__bim_upload_post"
       },
       "BuildingCreateRequest": {
         "properties": {
@@ -1347,6 +3424,1156 @@
         ],
         "title": "BuildingResponse"
       },
+      "CalcRunResponse": {
+        "properties": {
+          "calc_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Calc Run Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "module": {
+            "$ref": "#/components/schemas/ModuleName"
+          },
+          "method_name": {
+            "type": "string",
+            "title": "Method Name"
+          },
+          "method_version": {
+            "type": "string",
+            "title": "Method Version"
+          },
+          "standard_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Ref"
+          },
+          "software_engine": {
+            "type": "string",
+            "title": "Software Engine"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputs"
+          },
+          "outputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Outputs"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "warnings": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "inputs_hash": {
+            "type": "string",
+            "title": "Inputs Hash"
+          },
+          "is_safety_critical": {
+            "type": "boolean",
+            "title": "Is Safety Critical"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo",
+            "default": false
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "executed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Executed By"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Executed At"
+          },
+          "latest_approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalRecordResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRecordResponse"
+            },
+            "type": "array",
+            "title": "Approvals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_run_id",
+          "project_id",
+          "revision_id",
+          "module",
+          "method_name",
+          "method_version",
+          "software_engine",
+          "inputs",
+          "outputs",
+          "assumptions",
+          "limitations",
+          "inputs_hash",
+          "is_safety_critical",
+          "validation_status",
+          "executed_at"
+        ],
+        "title": "CalcRunResponse",
+        "description": "Full calculation transparency envelope plus approval history."
+      },
+      "CalculationEnvelope": {
+        "properties": {
+          "calc_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Calc Run Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "module": {
+            "$ref": "#/components/schemas/ModuleName"
+          },
+          "method_name": {
+            "type": "string",
+            "title": "Method Name"
+          },
+          "method_version": {
+            "type": "string",
+            "title": "Method Version"
+          },
+          "standard_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Ref"
+          },
+          "software_engine": {
+            "type": "string",
+            "title": "Software Engine"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/InputValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "outputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/OutputValue"
+            },
+            "type": "object",
+            "title": "Outputs"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Assumptions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningItem"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "inputs_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Inputs Hash"
+          },
+          "is_safety_critical": {
+            "type": "boolean",
+            "title": "Is Safety Critical"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo",
+            "default": false
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "executed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Executed By"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Executed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_run_id",
+          "project_id",
+          "revision_id",
+          "module",
+          "method_name",
+          "method_version",
+          "software_engine",
+          "inputs",
+          "outputs",
+          "assumptions",
+          "limitations",
+          "inputs_hash",
+          "is_safety_critical",
+          "validation_status"
+        ],
+        "title": "CalculationEnvelope",
+        "description": "Mandatory transparency envelope for every CivilAI engineering output."
+      },
+      "CitationItem": {
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type",
+            "description": "Entity kind (e.g., calc_run, element, revision)."
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entity Id",
+            "description": "Exact UUID of the cited database record."
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Short human-readable identifier for the cited record."
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_type",
+          "entity_id",
+          "label"
+        ],
+        "title": "CitationItem",
+        "description": "Exact persisted database record citation supporting a grounded response."
+      },
+      "ConceptBuildingRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "footprint_width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Footprint Width M",
+            "description": "Total building footprint width along X (m)."
+          },
+          "footprint_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Footprint Length M",
+            "description": "Total building footprint length along Y (m)."
+          },
+          "bays_x": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Bays X",
+            "description": "Number of structural bays along X."
+          },
+          "bays_y": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Bays Y",
+            "description": "Number of structural bays along Y."
+          },
+          "storey_count": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Storey Count",
+            "description": "Total number of storeys above base."
+          },
+          "storey_height_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Storey Height M",
+            "description": "Floor-to-floor storey height (m)."
+          },
+          "column_width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Column Width M",
+            "description": "Column cross-section width along X (m)."
+          },
+          "column_depth_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Column Depth M",
+            "description": "Column cross-section depth along Y (m)."
+          },
+          "beam_width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Width M",
+            "description": "Beam cross-section width (m)."
+          },
+          "beam_depth_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Depth M",
+            "description": "Beam cross-section overall depth (m)."
+          },
+          "slab_thickness_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Slab Thickness M",
+            "description": "Floor/roof slab thickness (m)."
+          },
+          "concrete_grade_label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concrete Grade Label",
+            "description": "Optional user-supplied concrete grade label (never defaulted silently)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "footprint_width_m",
+          "footprint_length_m",
+          "bays_x",
+          "bays_y",
+          "storey_count",
+          "storey_height_m",
+          "column_width_m",
+          "column_depth_m",
+          "beam_width_m",
+          "beam_depth_m",
+          "slab_thickness_m"
+        ],
+        "title": "ConceptBuildingRequest",
+        "description": "Explicit user-supplied geometry parameters for a conceptual commercial building RC frame.\n\nEvery structural/dimensional input is strictly required with NO hidden engineering defaults.\nGenerated output is tagged PARAMETRIC_GENERATOR_UNVERIFIED and is NOT a verified structural design."
+      },
+      "CostCatalogCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Za-z]{3}$",
+            "title": "Currency"
+          },
+          "source_reference": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source Reference"
+          },
+          "effective_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective Date"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CostCatalogItemCreate"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "currency",
+          "source_reference",
+          "effective_date",
+          "items"
+        ],
+        "title": "CostCatalogCreateRequest",
+        "description": "Create a user-supplied unit-rate cost catalog (never fabricated market rates)."
+      },
+      "CostCatalogItemCreate": {
+        "properties": {
+          "cost_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Cost Code"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "metric_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Metric Name"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "unit_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unit Rate"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_code",
+          "description",
+          "category",
+          "metric_name",
+          "unit",
+          "unit_rate"
+        ],
+        "title": "CostCatalogItemCreate",
+        "description": "User-supplied unit rate line item inside a cost catalog."
+      },
+      "CostCatalogItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "catalog_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Catalog Id"
+          },
+          "cost_code": {
+            "type": "string",
+            "title": "Cost Code"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "metric_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "unit_rate": {
+            "type": "string",
+            "title": "Unit Rate"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "catalog_id",
+          "cost_code",
+          "description",
+          "unit",
+          "unit_rate"
+        ],
+        "title": "CostCatalogItemResponse",
+        "description": "Persisted unit-rate cost catalog item."
+      },
+      "CostCatalogResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "source_reference": {
+            "type": "string",
+            "title": "Source Reference"
+          },
+          "effective_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective Date"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CostCatalogItemResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "currency",
+          "source_reference",
+          "effective_date"
+        ],
+        "title": "CostCatalogResponse",
+        "description": "Persisted user-supplied unit-rate cost catalog."
+      },
+      "CostEstimateLineItem": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "qto_line_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qto Line Id"
+          },
+          "cost_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Item Id"
+          },
+          "cost_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Code"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "metric_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Name"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "qto_unit": {
+            "type": "string",
+            "title": "Qto Unit"
+          },
+          "catalog_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Unit"
+          },
+          "converted_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Converted Quantity"
+          },
+          "unit_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Rate"
+          },
+          "line_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Total"
+          },
+          "pricing_status": {
+            "type": "string",
+            "enum": [
+              "PRICED",
+              "UNPRICED",
+              "UNIT_MISMATCH"
+            ],
+            "title": "Pricing Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quantity",
+          "qto_unit",
+          "pricing_status"
+        ],
+        "title": "CostEstimateLineItem",
+        "description": "Single priced, unpriced, or unit-mismatched BOQ estimate line."
+      },
+      "CostEstimateRequest": {
+        "properties": {
+          "catalog_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Catalog Id"
+          },
+          "qto_snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qto Snapshot Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "catalog_id"
+        ],
+        "title": "CostEstimateRequest",
+        "description": "Request payload to price a QTO snapshot against a user-supplied cost catalog."
+      },
+      "CostEstimateResponse": {
+        "properties": {
+          "estimate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Estimate Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "qto_snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Qto Snapshot Id"
+          },
+          "catalog_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Catalog Id"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Run Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "total_priced_amount": {
+            "type": "string",
+            "title": "Total Priced Amount"
+          },
+          "priced_line_count": {
+            "type": "integer",
+            "title": "Priced Line Count"
+          },
+          "unpriced_line_count": {
+            "type": "integer",
+            "title": "Unpriced Line Count"
+          },
+          "unit_mismatch_count": {
+            "type": "integer",
+            "title": "Unit Mismatch Count"
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CostEstimateLineItem"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate_id",
+          "project_id",
+          "revision_id",
+          "qto_snapshot_id",
+          "catalog_id",
+          "currency",
+          "total_priced_amount",
+          "priced_line_count",
+          "unpriced_line_count",
+          "unit_mismatch_count",
+          "validation_status"
+        ],
+        "title": "CostEstimateResponse",
+        "description": "BOQ cost estimate summary with explicit unpriced/unit-mismatch accounting."
+      },
+      "CpmResultResponse": {
+        "properties": {
+          "schedule_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Schedule Version Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "calendar_type": {
+            "type": "string",
+            "title": "Calendar Type"
+          },
+          "solver_engine": {
+            "type": "string",
+            "title": "Solver Engine"
+          },
+          "project_duration_days": {
+            "type": "integer",
+            "title": "Project Duration Days"
+          },
+          "critical_task_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Critical Task Ids"
+          },
+          "critical_path_wbs_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Critical Path Wbs Codes"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/CpmTaskResult"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Run Id"
+          },
+          "calculation_envelope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalculationEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "schedule_version_id",
+          "project_id",
+          "revision_id",
+          "start_date",
+          "calendar_type",
+          "solver_engine",
+          "project_duration_days",
+          "critical_task_ids",
+          "critical_path_wbs_codes",
+          "tasks"
+        ],
+        "title": "CpmResultResponse"
+      },
+      "CpmTaskResult": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Task Id"
+          },
+          "wbs_code": {
+            "type": "string",
+            "title": "Wbs Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "duration_days": {
+            "type": "integer",
+            "title": "Duration Days"
+          },
+          "early_start_day": {
+            "type": "integer",
+            "title": "Early Start Day"
+          },
+          "early_finish_day": {
+            "type": "integer",
+            "title": "Early Finish Day"
+          },
+          "late_start_day": {
+            "type": "integer",
+            "title": "Late Start Day"
+          },
+          "late_finish_day": {
+            "type": "integer",
+            "title": "Late Finish Day"
+          },
+          "total_float_days": {
+            "type": "integer",
+            "title": "Total Float Days"
+          },
+          "free_float_days": {
+            "type": "integer",
+            "title": "Free Float Days"
+          },
+          "is_critical": {
+            "type": "boolean",
+            "title": "Is Critical"
+          },
+          "planned_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Planned Start Date"
+          },
+          "planned_finish_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Planned Finish Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "wbs_code",
+          "name",
+          "duration_days",
+          "early_start_day",
+          "early_finish_day",
+          "late_start_day",
+          "late_finish_day",
+          "total_float_days",
+          "free_float_days",
+          "is_critical",
+          "planned_start_date",
+          "planned_finish_date"
+        ],
+        "title": "CpmTaskResult"
+      },
       "DataOrigin": {
         "type": "string",
         "enum": [
@@ -1357,6 +4584,82 @@
           "EXTERNAL_INTEGRATION"
         ],
         "title": "DataOrigin"
+      },
+      "DependencyCreateRequest": {
+        "properties": {
+          "predecessor_task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Predecessor Task Id"
+          },
+          "successor_task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Successor Task Id"
+          },
+          "dep_type": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Dep Type",
+            "description": "Dependency relationship type. Only 'FS' (Finish-to-Start) is currently supported.",
+            "default": "FS"
+          },
+          "lag_days": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Lag Days",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "predecessor_task_id",
+          "successor_task_id"
+        ],
+        "title": "DependencyCreateRequest"
+      },
+      "DependencyResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "schedule_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Schedule Version Id"
+          },
+          "predecessor_task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Predecessor Task Id"
+          },
+          "successor_task_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Successor Task Id"
+          },
+          "dep_type": {
+            "type": "string",
+            "title": "Dep Type"
+          },
+          "lag_days": {
+            "type": "integer",
+            "title": "Lag Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "schedule_version_id",
+          "predecessor_task_id",
+          "successor_task_id",
+          "dep_type",
+          "lag_days"
+        ],
+        "title": "DependencyResponse"
       },
       "ElementChangeType": {
         "type": "string",
@@ -1469,6 +4772,73 @@
         ],
         "title": "ElementVersionResponse"
       },
+      "GisFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "geometry": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Geometry"
+          },
+          "properties": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Properties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "geometry"
+        ],
+        "title": "GisFeature",
+        "description": "Single GeoJSON Feature serialized in WGS84 (EPSG:4326) with metric properties."
+      },
+      "GisFeatureCollectionResponse": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "crs_epsg": {
+            "type": "integer",
+            "title": "Crs Epsg",
+            "default": 4326
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/GisFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "title": "GisFeatureCollectionResponse",
+        "description": "GeoJSON FeatureCollection response for persisted parcel and footprint geometries."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1481,6 +4851,38 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InputValue": {
+        "properties": {
+          "value": {
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DataOrigin"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "source"
+        ],
+        "title": "InputValue"
       },
       "LoginRequest": {
         "properties": {
@@ -1517,6 +4919,40 @@
           "reporting"
         ],
         "title": "ModuleName"
+      },
+      "OutputValue": {
+        "properties": {
+          "value": {
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "formula_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "OutputValue"
       },
       "ProjectCreateRequest": {
         "properties": {
@@ -1859,6 +5295,220 @@
         "type": "object",
         "title": "ProjectUpdateRequest"
       },
+      "QtoExtractResponse": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "bim_model_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bim Model Id"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Run Id"
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus"
+          },
+          "line_count": {
+            "type": "integer",
+            "title": "Line Count"
+          },
+          "skipped_count": {
+            "type": "integer",
+            "title": "Skipped Count"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/QtoLineItemResponse"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "flagged_missing": {
+            "items": {
+              "$ref": "#/components/schemas/QtoMissingFlag"
+            },
+            "type": "array",
+            "title": "Flagged Missing"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "project_id",
+          "revision_id",
+          "validation_status",
+          "line_count",
+          "skipped_count",
+          "created_at"
+        ],
+        "title": "QtoExtractResponse",
+        "description": "Result envelope for deterministic QTO extraction on a project revision."
+      },
+      "QtoLineItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Snapshot Id"
+          },
+          "element_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Element Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "storey_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Name"
+          },
+          "metric_name": {
+            "type": "string",
+            "title": "Metric Name"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "source": {
+            "$ref": "#/components/schemas/QtoSource"
+          },
+          "source_property_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Property Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "snapshot_id",
+          "element_id",
+          "category",
+          "metric_name",
+          "quantity",
+          "unit",
+          "source"
+        ],
+        "title": "QtoLineItemResponse",
+        "description": "Persisted quantity takeoff line."
+      },
+      "QtoMissingFlag": {
+        "properties": {
+          "element_id": {
+            "type": "string",
+            "title": "Element Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "metric_name": {
+            "type": "string",
+            "title": "Metric Name"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "source_property_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Property Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "element_id",
+          "category",
+          "metric_name",
+          "reason"
+        ],
+        "title": "QtoMissingFlag",
+        "description": "Explicit record of a skipped/missing/invalid element quantity."
+      },
+      "QtoSource": {
+        "type": "string",
+        "enum": [
+          "IFC_QTO_PSET",
+          "GEOMETRY_DERIVED",
+          "MANUAL_OVERRIDE"
+        ],
+        "title": "QtoSource"
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -1912,6 +5562,99 @@
           "password"
         ],
         "title": "RegisterRequest"
+      },
+      "ReviewQueueItem": {
+        "properties": {
+          "calc_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Calc Run Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "module": {
+            "$ref": "#/components/schemas/ModuleName"
+          },
+          "method_name": {
+            "type": "string",
+            "title": "Method Name"
+          },
+          "method_version": {
+            "type": "string",
+            "title": "Method Version"
+          },
+          "software_engine": {
+            "type": "string",
+            "title": "Software Engine"
+          },
+          "inputs_hash": {
+            "type": "string",
+            "title": "Inputs Hash"
+          },
+          "is_safety_critical": {
+            "type": "boolean",
+            "title": "Is Safety Critical"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo",
+            "default": false
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus"
+          },
+          "warning_count": {
+            "type": "integer",
+            "title": "Warning Count",
+            "default": 0
+          },
+          "linked_element_count": {
+            "type": "integer",
+            "title": "Linked Element Count",
+            "default": 0
+          },
+          "executed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Executed By"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Executed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calc_run_id",
+          "project_id",
+          "revision_id",
+          "module",
+          "method_name",
+          "method_version",
+          "software_engine",
+          "inputs_hash",
+          "is_safety_critical",
+          "validation_status",
+          "executed_at"
+        ],
+        "title": "ReviewQueueItem",
+        "description": "Summary row for calculation runs awaiting licensed engineer review."
       },
       "RevisionCreateRequest": {
         "properties": {
@@ -2087,6 +5830,462 @@
         ],
         "title": "RevisionStatus"
       },
+      "ScheduleCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "calendar_type": {
+            "type": "string",
+            "enum": [
+              "WORKING_DAYS_MON_FRI",
+              "CALENDAR_DAYS"
+            ],
+            "title": "Calendar Type",
+            "default": "WORKING_DAYS_MON_FRI"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "start_date"
+        ],
+        "title": "ScheduleCreateRequest"
+      },
+      "ScheduleResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revision Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "calendar_type": {
+            "type": "string",
+            "title": "Calendar Type"
+          },
+          "solver_engine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solver Engine"
+          },
+          "calc_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Run Id"
+          },
+          "validation_status": {
+            "$ref": "#/components/schemas/ValidationStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "revision_id",
+          "name",
+          "start_date",
+          "calendar_type",
+          "solver_engine",
+          "calc_run_id",
+          "validation_status",
+          "created_at"
+        ],
+        "title": "ScheduleResponse"
+      },
+      "SetbackCheckRequest": {
+        "properties": {
+          "parcel_geojson": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parcel Geojson",
+            "description": "GeoJSON Polygon or MultiPolygon geometry representing the site parcel."
+          },
+          "footprint_geojson": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Footprint Geojson",
+            "description": "GeoJSON Polygon or MultiPolygon geometry representing the building footprint."
+          },
+          "source_epsg": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Source Epsg",
+            "description": "EPSG code of the input GeoJSON coordinates (e.g., 4326 for WGS84 or 32643 for UTM 43N)."
+          },
+          "projected_epsg": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Projected Epsg",
+            "description": "Explicit projected metric EPSG code used for area, perimeter, and clearance measurements."
+          },
+          "min_setback_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Min Setback M",
+            "description": "User-supplied uniform minimum setback distance from parcel boundary in metres."
+          },
+          "parcel_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcel Name"
+          },
+          "footprint_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprint Name"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "description": "Whether the user has verified the supplied geometries, CRS codes, and setback rule.",
+            "default": false
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo",
+            "description": "Flag indicating synthetic demonstration data rather than real survey geometry.",
+            "default": false
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parcel_geojson",
+          "footprint_geojson",
+          "source_epsg",
+          "projected_epsg",
+          "min_setback_m"
+        ],
+        "title": "SetbackCheckRequest",
+        "description": "Explicit user-supplied geometry and CRS parameters for a 2D parcel/footprint check.\n\nNo engineering defaults are supplied for geometries, CRS codes, or setbacks."
+      },
+      "SupportType": {
+        "type": "string",
+        "enum": [
+          "SIMPLY_SUPPORTED",
+          "CANTILEVER"
+        ],
+        "title": "SupportType",
+        "description": "Supported idealized 2D determinate beam boundary conditions."
+      },
+      "TaskCreateRequest": {
+        "properties": {
+          "wbs_code": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Wbs Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "duration_days": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration Days"
+          },
+          "resource_demand_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Demand Json"
+          },
+          "element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Element Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wbs_code",
+          "name",
+          "duration_days"
+        ],
+        "title": "TaskCreateRequest"
+      },
+      "TaskResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "schedule_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Schedule Version Id"
+          },
+          "wbs_code": {
+            "type": "string",
+            "title": "Wbs Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "duration_days": {
+            "type": "integer",
+            "title": "Duration Days"
+          },
+          "resource_demand_json": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Demand Json"
+          },
+          "early_start_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Early Start Day"
+          },
+          "early_finish_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Early Finish Day"
+          },
+          "late_start_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Start Day"
+          },
+          "late_finish_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Finish Day"
+          },
+          "total_float_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Float Days"
+          },
+          "free_float_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Float Days"
+          },
+          "is_critical": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Critical"
+          },
+          "planned_start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Start Date"
+          },
+          "planned_finish_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Finish Date"
+          },
+          "element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Element Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "schedule_version_id",
+          "wbs_code",
+          "name",
+          "duration_days",
+          "resource_demand_json",
+          "early_start_day",
+          "early_finish_day",
+          "late_start_day",
+          "late_finish_day",
+          "total_float_days",
+          "free_float_days",
+          "is_critical",
+          "planned_start_date",
+          "planned_finish_date"
+        ],
+        "title": "TaskResponse"
+      },
+      "TimelineStateResponse": {
+        "properties": {
+          "schedule_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Schedule Id"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "element_states": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "NOT_STARTED",
+                "IN_PROGRESS",
+                "COMPLETED"
+              ]
+            },
+            "type": "object",
+            "title": "Element States"
+          },
+          "linked_task_count": {
+            "type": "integer",
+            "title": "Linked Task Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schedule_id",
+          "target_date",
+          "element_states",
+          "linked_task_count"
+        ],
+        "title": "TimelineStateResponse"
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -2108,6 +6307,88 @@
           "user"
         ],
         "title": "TokenResponse"
+      },
+      "TributaryLoadRequest": {
+        "properties": {
+          "tributary_width_value": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Tributary Width Value"
+          },
+          "tributary_width_unit": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tributary Width Unit"
+          },
+          "dead_load_value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Dead Load Value"
+          },
+          "dead_load_unit": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Dead Load Unit"
+          },
+          "live_load_value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Live Load Value"
+          },
+          "live_load_unit": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Live Load Unit"
+          },
+          "superimposed_dead_load_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superimposed Dead Load Value"
+          },
+          "superimposed_dead_load_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superimposed Dead Load Unit"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "tributary_width_value",
+          "tributary_width_unit",
+          "dead_load_value",
+          "dead_load_unit",
+          "live_load_value",
+          "live_load_unit"
+        ],
+        "title": "TributaryLoadRequest",
+        "description": "Explicit user-supplied gravity area loads compiled over a tributary width."
       },
       "UserResponse": {
         "properties": {
@@ -2235,6 +6516,24 @@
           "STALE_SUPERSEDED"
         ],
         "title": "ValidationStatus"
+      },
+      "WarningItem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "WarningItem"
       }
     },
     "securitySchemes": {

@@ -15,8 +15,15 @@ from app.core.db import probe_database
 from app.core.errors import CivilAIError, register_exception_handlers
 from app.core.ids import new_uuid7
 from app.core.logging import configure_logging
+from app.modules.ai_assistant.router import router as ai_assistant_router
 from app.modules.auth.router import router as auth_router
+from app.modules.bim.router import router as bim_router
+from app.modules.gis.router import router as gis_router
 from app.modules.projects.router import router as projects_router
+from app.modules.qto_cost.router import router as qto_cost_router
+from app.modules.schedule_4d.router import router as schedule_4d_router
+from app.modules.structural.router import router as structural_router
+from app.modules.validation.router import router as validation_router
 
 settings = get_settings()
 configure_logging(settings.civilai_log_level)
@@ -42,6 +49,13 @@ app.add_middleware(
 register_exception_handlers(app)
 app.include_router(auth_router)
 app.include_router(projects_router)
+app.include_router(bim_router)
+app.include_router(validation_router)
+app.include_router(gis_router)
+app.include_router(structural_router)
+app.include_router(qto_cost_router)
+app.include_router(schedule_4d_router)
+app.include_router(ai_assistant_router)
 
 
 @app.middleware("http")
@@ -84,10 +98,15 @@ def module_status() -> dict[str, Any]:
             {
                 "id": "bim",
                 "name": "BIM Generation & 3D Viewer",
-                "readiness": "PROTOTYPE",
+                "readiness": "WORKING" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 2",
-                "summary": "IfcOpenShell and web-ifc/Three.js dependencies verified; upload/viewer routes next.",
-                "real_capabilities": ["IfcOpenShell 0.9.0 verified", "web-ifc 0.0.81 + Three.js r176 verified"],
+                "summary": "IFC4 concept generator, IfcOpenShell parser, revision-preserving element_id sync, and offline web-ifc/R3F 3D viewer verified.",
+                "real_capabilities": [
+                    "Generate valid IFC4 commercial frame (0 validation issues)",
+                    "Upload/parse IFC with SHA-256 checksum",
+                    "Revision-preserving GlobalId <-> element_id sync",
+                    "Offline web-ifc + React Three Fiber 3D viewer",
+                ],
                 "planned_integrations": ["Full authoring", "MEP/rebar detailing", "Revit live sync"],
             },
             {

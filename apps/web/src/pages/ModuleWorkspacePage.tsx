@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock, ShieldAlert } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2, Clock, FolderOpen, ShieldAlert } from "lucide-react";
 import { ReadinessBadge } from "../components/ReadinessBadge";
+import { BimWorkspace } from "../features/bim-viewer";
 import { api, ApiError } from "../lib/api";
 import { useAppStore } from "../lib/store";
 import type { ModuleStatusInfo } from "../lib/types";
@@ -10,8 +12,29 @@ interface ModuleWorkspacePageProps {
 }
 
 export function ModuleWorkspacePage({ module }: ModuleWorkspacePageProps) {
-  const { token, activeProjectId, notify } = useAppStore();
+  const { token, activeProjectId, setActiveProjectId, notify, navigate } = useAppStore();
+  const queryClient = useQueryClient();
   const [probeMsg, setProbeMsg] = useState<string | null>(null);
+  const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
+
+  const projectsQ = useQuery({
+    queryKey: ["projects"],
+    queryFn: () => api.listProjects(token!),
+    enabled: Boolean(token && module?.id === "bim"),
+  });
+
+  const resolvedProjectId = activeProjectId ?? projectsQ.data?.[0]?.id ?? null;
+
+  const revisionsQ = useQuery({
+    queryKey: ["project-revisions", resolvedProjectId],
+    queryFn: () => api.listRevisions(token!, resolvedProjectId!),
+    enabled: Boolean(token && module?.id === "bim" && resolvedProjectId),
+  });
+
+  const resolvedRevisionId =
+    revisionsQ.data?.some((r) => r.id === selectedRevisionId)
+      ? selectedRevisionId
+      : (revisionsQ.data?.[revisionsQ.data.length - 1]?.id ?? null);
 
   if (!module) {
     return (
@@ -55,13 +78,85 @@ export function ModuleWorkspacePage({ module }: ModuleWorkspacePageProps) {
         </div>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-xs text-amber-200">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
-          <strong>No Placeholder Engineering Outputs:</strong> This workspace intentionally displays zero fabricated
-          structural, GIS, cost, or schedule results until the real computation engine is implemented and verified.
-        </span>
-      </div>
+      {module.id === "bim" && token && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <FolderOpen className="h-4 w-4 text-cyan-400" />
+                <label className="text-slate-400">Project:</label>
+                <select
+                  value={resolvedProjectId ?? ""}
+                  onChange={(e) => {
+                    const nextId = e.target.value || null;
+                    setActiveProjectId(nextId);
+                    setSelectedRevisionId(null);
+                  }}
+                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+                >
+                  {projectsQ.data?.length === 0 && <option value="">No projects yet</option>}
+                  {projectsQ.data?.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.project_code} — {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {resolvedProjectId && revisionsQ.data && revisionsQ.data.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <label className="text-slate-400">Revision:</label>
+                  <select
+                    value={resolvedRevisionId ?? ""}
+                    onChange={(e) => setSelectedRevisionId(e.target.value || null)}
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+                  >
+                    {revisionsQ.data.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        Rev {r.rev_number} — {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+            {!resolvedProjectId && (
+              <button
+                type="button"
+                onClick={() => navigate({ view: "create-project" })}
+                className="rounded-lg bg-cyan-600 px-3 py-1.5 font-medium text-white hover:bg-cyan-500"
+              >
+                Create Project
+              </button>
+            )}
+          </div>
+
+          {resolvedProjectId ? (
+            <BimWorkspace
+              projectId={resolvedProjectId}
+              revisionId={resolvedRevisionId}
+              token={token}
+              onModelUpdated={() => {
+                queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+              }}
+            />
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-8 text-center text-sm text-slate-400">
+              Create or select a commercial building project to generate or upload an IFC4 model.
+            </div>
+          )}
+        </section>
+      )}
+
+      {module.id !== "bim" && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-xs text-amber-200">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            <strong>No Placeholder Engineering Outputs:</strong> This workspace intentionally displays zero fabricated
+            structural, GIS, cost, or schedule results. Only verified backend endpoints return computed values.
+          </span>
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">

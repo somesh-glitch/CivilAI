@@ -107,7 +107,15 @@ export const bimApi = {
       },
     );
     if (!res.ok) throw await parseError(res);
-    return (await res.json()) as BimActionResult;
+    const raw = (await res.json()) as Record<string, unknown>;
+    const model = (raw.bim_model ?? raw.model ?? raw) as BimModelMetadata;
+    return {
+      ...raw,
+      model,
+      element_count: typeof model?.element_count === "number" ? model.element_count : undefined,
+      warnings: Array.isArray(raw.warnings) ? raw.warnings : undefined,
+      data_origin: typeof raw.data_origin === "string" ? raw.data_origin : undefined,
+    } as BimActionResult;
   },
 
   async generateConcept(
@@ -125,7 +133,15 @@ export const bimApi = {
       },
     );
     if (!res.ok) throw await parseError(res);
-    return (await res.json()) as BimActionResult;
+    const raw = (await res.json()) as Record<string, unknown>;
+    const model = (raw.bim_model ?? raw.model ?? raw) as BimModelMetadata;
+    return {
+      ...raw,
+      model,
+      element_count: typeof model?.element_count === "number" ? model.element_count : undefined,
+      warnings: Array.isArray(raw.warnings) ? raw.warnings : undefined,
+      data_origin: typeof raw.data_origin === "string" ? raw.data_origin : undefined,
+    } as BimActionResult;
   },
 
   async listElements(
