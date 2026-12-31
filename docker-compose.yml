@@ -1,0 +1,63 @@
+# CivilAI local development stack
+# Requires Docker Desktop (or Docker Engine + Compose v2).
+# Default: starts PostgreSQL 16 + PostGIS 3.4 only:
+#   docker compose up -d
+# Optional full-stack containers:
+#   docker compose --profile app up --build
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: civilai-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-civilai}
+      POSTGRES_USER: ${POSTGRES_USER:-civilai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_LOCAL_DB_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - civilai_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-civilai} -d ${POSTGRES_DB:-civilai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    profiles: ["app"]
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: civilai-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CIVILAI_ENV: development
+      CIVILAI_SECRET_KEY: ${CIVILAI_SECRET_KEY:-CHANGE_ME_GENERATE_RANDOM_SECRET}
+      CIVILAI_ALLOWED_ORIGINS: http://localhost:5173
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-civilai}:${POSTGRES_PASSWORD:-CHANGE_ME_LOCAL_DB_PASSWORD}@db:5432/${POSTGRES_DB:-civilai}
+      CIVILAI_STORAGE_ROOT: /app/data/artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - civilai_artifacts:/app/data/artifacts
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: civilai-web
+    depends_on:
+      - api
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+
+volumes:
+  civilai_pgdata:
+  civilai_artifacts:

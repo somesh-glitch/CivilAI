@@ -1,0 +1,98 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "civilai-api"
+version = "0.1.0"
+description = "CivilAI unified civil engineering platform backend API (modular monolith)"
+requires-python = ">=3.12,<3.14"
+
+# Core API & database dependencies (installed in default setup)
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.32,<1.0",
+    "pydantic>=2.9,<3.0",
+    "pydantic-settings>=2.6,<3.0",
+    "sqlalchemy>=2.0.35,<3.0",
+    "alembic>=1.14,<2.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "python-multipart>=0.0.12,<1.0",
+    "pyjwt>=2.9,<3.0",
+    "argon2-cffi>=23.1,<26.0",
+    "pint>=0.24,<1.0",
+    "email-validator>=2.2,<3.0",
+]
+
+[project.optional-dependencies]
+# Module 1: BIM parsing & conceptual IFC generation
+bim = [
+    "ifcopenshell>=0.8.0",
+]
+
+# Module 2: GIS & PostGIS spatial intelligence
+gis = [
+    "geoalchemy2>=0.15,<1.0",
+    "shapely>=2.0.6,<3.0",
+    "pyproj>=3.7,<4.0",
+    "geopandas>=1.0,<2.0",
+]
+
+# Modules 3 & 5: Numerical analysis, QTO tables, units
+engineering = [
+    "numpy>=2.0,<3.0",
+    "scipy>=1.14,<2.0",
+    "pandas>=2.2,<3.0",
+]
+
+# Module 6: Construction scheduling & CPM / CP-SAT resource leveling
+scheduling = [
+    "networkx>=3.3,<4.0",
+    "ortools>=9.11,<10.0",
+]
+
+# Module 10: Reporting & spreadsheet export
+reporting = [
+    "openpyxl>=3.1,<4.0",
+    "jinja2>=3.1,<4.0",
+    "reportlab>=4.2,<5.0",
+]
+
+# Module 3 (POST-MVP / ISOLATED WORKER): Requires exact Python 3.12 on Windows
+# (openseespywin binds directly to python312.dll; fails with DLL error on Python 3.13+)
+structural-fea = [
+    "openseespy>=3.7.1; python_version == '3.12'",
+]
+
+# Development, linting & testing
+dev = [
+    "pytest>=8.3,<10.0",
+    "httpx>=0.27,<1.0",
+    "ruff>=0.8,<1.0",
+]
+
+# Convenience group for compatible Python 3.12/3.13 local MVP modules
+mvp = [
+    "civilai-api[bim,gis,engineering,scheduling,reporting,dev]",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
