@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -65,11 +66,17 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        safe_errors = jsonable_encoder(exc.errors())
+        first_msg = (
+            safe_errors[0].get("msg", "Request payload failed schema validation.")
+            if isinstance(safe_errors, list) and safe_errors and isinstance(safe_errors[0], dict)
+            else "Request payload failed schema validation."
+        )
         payload = ErrorEnvelope(
             error_code="VALIDATION_ERROR",
-            message="Request payload failed schema validation.",
-            details={"errors": exc.errors()},
+            message=str(first_msg),
+            details={"errors": safe_errors},
             correlation_id=_corr_id(request),
             recoverable=True,
         )
-        return JSONResponse(status_code=422, content=payload.model_dump())
+        return JSONResponse(status_code=422, content=jsonable_encoder(payload.model_dump()))
