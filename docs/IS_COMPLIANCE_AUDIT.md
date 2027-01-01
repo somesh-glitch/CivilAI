@@ -65,17 +65,20 @@
 | --- | --- | --- | --- | --- |
 | Standards Registry | All 18 listed BIS codes | Metadata & status | Completed | Passed (automated API & status tests) |
 | Structural — RC Beam LSM (Singly) | IS 456:2000 (Am. 1–6) | Cl. 6.2.2, 6.2.3.1, 23.2.1, 26.5.1.1, 36.4.2, 38.1, Annex G, Cl. 40 (Tables 19–20) | Completed (preliminary only) | Passed (hand-verified unit tests) |
-| Structural — Doubly Reinforced / Flanged / Torsion / Stirrups | IS 456:2000 | Annex G.1.2, Cl. 40.4, Cl. 41 | Pending | Pending |
+| Structural — Doubly Reinforced RC Beam (SP 16 Table F) & Vertical Stirrups | IS 456:2000 (Am. 1–6) | Annex G.1.2, SP 16 Table F, Cl. 40.4, Cl. 26.5.1.5/6 | Completed (preliminary only; `/is/beam-detailed`) | Passed (hand-verified equilibrium & spacing tests) |
+| Structural — Flanged / Torsion RC Beam | IS 456:2000 | Annex G.2, Cl. 41 | Pending | Pending |
 | Structural — RC Short Axial Column | IS 456:2000 (Am. 1–6) | Cl. 25.1.2, 25.4, 26.5.3.1, 39.3 | Completed (preliminary only) | Passed (hand-verified & boundary tests) |
 | Structural — Slender / Biaxial Column | IS 456:2000 / SP 16 | Cl. 39.5, 39.6, 39.7 | Pending | Pending |
 | Structural — Load Combinations | IS 456:2000 / IS 875 | Cl. 36.4.1, Table 18 | Completed | Passed (unit + Pint validation tests) |
 | Structural — Imposed Loads Helper | IS 875 (Part 2):1987 | Table 1 & Table 2 | Completed (reference lookup) | Passed |
 | Structural — Dead Loads Table | IS 875 (Part 1):2026 | Material unit weights | Pending (RCC 25 / PCC 24 kN/m³ ref only) | Pending official BIS PDF check |
-| Structural — Wind Loads | IS 875 (Part 3):2015 | Full wind procedure | Pending | Pending |
+| Structural — Wind Loads (Static) | IS 875 (Part 3):2015 | Cl. 6.3, Cl. 6.4, Cl. 7.2, Cl. 7.3, Table 2 (Class B) | Completed (preliminary static; `/is/wind-load`) | Passed (hand-verified interpolation & clamp tests) |
+| Structural — Wind Dynamic Gust Factor | IS 875 (Part 3):2015 | Cl. 10 | Pending | Pending |
 | Structural — Equivalent Static Base Shear | IS 1893 (Part 1):2016 | Cl. 6.4.2, Fig. 2, Tables 3/8/9, Cl. 7.6.1, 7.6.2 | Completed (preliminary only) | Passed (hand-verified + OMRF Zone III check) |
 | Structural — Dynamic Seismic / Ductile Detailing | IS 1893:2016 / IS 13920:2016 | Response spectrum, detailing | Pending | Pending |
 | Structural — Steel Design | IS 800:2026 / 2007 | Full steel checks | Pending | Pending |
-| Geotechnical & Foundations | IS 6403, IS 1904, IS 1498, IS 2911 | Bearing capacity, piles, soil | Pending | Pending |
+| Geotechnical — Shallow Foundation Bearing Capacity | IS 6403:1981 (Am. 1 & 2) | Cl. 5.1.2, Table 1 & Table 2 | Completed (shear capacity only; `/is/bearing-capacity`) | Passed (clay, local vs general shear, water table tests) |
+| Geotechnical — Settlement / Piles / Soil Class. | IS 8009, IS 1904, IS 1498, IS 2911 | Settlement, piles, soil | Pending | Pending |
 | Concrete Mix Design | IS 10262:2019 | Proportioning | Pending | Pending |
 | QTO & Cost | IS 1200 (Part 2):2025 | Measurement & deductions | Disclosure annotation only | Passed (deductions NOT automated) |
 | GIS Setback Check | SP 7:2026 (NBCS 2026) | Overarching building code | Regulatory disclaimer only | Passed (local bye-laws govern) |

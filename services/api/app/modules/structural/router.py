@@ -31,6 +31,14 @@ from app.modules.structural.is_checks import (
     compute_is875_load_combinations,
     compute_is1893_base_shear,
 )
+from app.modules.structural.is_extended_checks import (
+    Is456BeamDetailedRequest,
+    Is875WindLoadRequest,
+    Is6403BearingCapacityRequest,
+    compute_is456_beam_detailed_check,
+    compute_is875_wind_load,
+    compute_is6403_bearing_capacity,
+)
 from app.modules.structural.schemas import (
     Beam2DCheckRequest,
     DemonstrationModelResponse,
@@ -667,6 +675,120 @@ def run_is1893_base_shear_check(
         actor=current_user,
         envelope=envelope,
         action="structural.is1893_base_shear_checked",
+    )
+    return envelope
+
+
+@router.post("/is/beam-detailed", response_model=CalculationEnvelope)
+def run_is456_beam_detailed_check(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is456BeamDetailedRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """IS 456:2000 Annex G.1.2 doubly reinforced flexure + Cl. 40.4 vertical stirrup design."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    envelope = compute_is456_beam_detailed_check(
+        project_id=project_id,
+        revision_id=revision_id,
+        payload=payload,
+        executed_by=current_user.id,
+    )
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is456_beam_detailed_checked",
+    )
+    return envelope
+
+
+@router.post("/is/wind-load", response_model=CalculationEnvelope)
+def run_is875_wind_load_check(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is875WindLoadRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """IS 875 (Part 3):2015 static design wind speed, pressure & optional force check."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    envelope = compute_is875_wind_load(
+        project_id=project_id,
+        revision_id=revision_id,
+        payload=payload,
+        executed_by=current_user.id,
+    )
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is875_wind_load_checked",
+    )
+    return envelope
+
+
+@router.post("/is/bearing-capacity", response_model=CalculationEnvelope)
+def run_is6403_bearing_capacity_check(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is6403BearingCapacityRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """IS 6403:1981 (Am. 1 & 2) shallow foundation shear bearing capacity check."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    envelope = compute_is6403_bearing_capacity(
+        project_id=project_id,
+        revision_id=revision_id,
+        payload=payload,
+        executed_by=current_user.id,
+    )
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is6403_bearing_capacity_checked",
     )
     return envelope
 

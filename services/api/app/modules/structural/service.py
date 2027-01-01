@@ -187,16 +187,19 @@ def get_engine_capabilities() -> EngineCapabilitiesResponse:
             "status": "PRELIMINARY_IS_CHECKS_ONLY",
             "implemented_checks": [
                 "IS 456:2000 (Am. 1-6) singly reinforced rectangular beam LSM check (/is/beam-lsm)",
+                "IS 456:2000 Annex G.1.2 doubly reinforced flexure + Cl. 40.4 vertical stirrups (/is/beam-detailed)",
                 "IS 456:2000 (Am. 1-6) short axially loaded column check (/is/short-column)",
                 "IS 456:2000 Table 18 / IS 875 limit state load combinations (/is/load-combinations)",
+                "IS 875 (Part 3):2015 static wind speed, pressure & force (/is/wind-load)",
                 "IS 1893 (Part 1):2016 equivalent static base shear check (/is/seismic-base-shear)",
+                "IS 6403:1981 (Am. 1 & 2) shallow foundation shear bearing capacity (/is/bearing-capacity)",
             ],
             "not_implemented": [
-                "Doubly reinforced / flanged / torsion RC design & shear stirrup spacing (Cl. 40.4)",
+                "Flanged (T/L) / torsion (Cl. 41) RC beam design",
                 "IS 13920:2016 ductile detailing",
                 "IS 800:2026 / 2007 steel member design",
-                "IS 6403 / IS 2911 geotechnical & foundation design",
-                "Dynamic response spectrum / time-history seismic analysis",
+                "IS 8009 settlement & IS 2911 pile foundation design",
+                "Dynamic response spectrum / time-history seismic & wind gust analysis",
             ],
             "reason": (
                 "Preliminary deterministic IS 456/875/1893 checks are implemented with step-by-step clause "

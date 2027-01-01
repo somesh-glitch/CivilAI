@@ -10,7 +10,7 @@ import {
   type StandardEntry,
 } from "./api";
 
-type TabId = "registry" | "beam" | "column" | "combos" | "seismic";
+type TabId = "registry" | "beam" | "beamDetailed" | "column" | "combos" | "wind" | "seismic" | "bearing";
 
 function statusPill(status: StandardEntry["status"]) {
   if (status === "ACTIVE") return "border-sky-500/40 bg-sky-950/60 text-sky-200";
@@ -229,6 +229,49 @@ export function StandardsRegistryPanel() {
     user_period_s: "",
     seismic_weight_kn: "",
   });
+  const [beamDet, setBeamDet] = useState({
+    member_label: "",
+    b_mm: "",
+    overall_depth_mm: "",
+    effective_cover_tension_mm: "",
+    effective_cover_compression_mm: "",
+    fck_mpa: "",
+    fy_mpa: "500",
+    factored_moment_knm: "",
+    factored_shear_kn: "",
+    stirrup_dia_mm: "",
+    stirrup_legs: "2",
+    stirrup_fy_mpa: "415",
+  });
+  const [wind, setWind] = useState({
+    structure_label: "",
+    basic_wind_speed_vb_ms: "",
+    height_z_m: "",
+    terrain_category: "2",
+    k1_probability_factor: "",
+    k3_topography_factor: "",
+    k4_cyclonic_factor: "",
+    kd_directionality_factor: "",
+    ka_area_averaging_factor: "",
+    kc_combination_factor: "",
+    net_pressure_coeff_cp: "",
+    exposed_area_m2: "",
+  });
+  const [bearing, setBearing] = useState({
+    footing_label: "",
+    footing_shape: "SQUARE",
+    shear_failure_mode: "GENERAL",
+    width_b_m: "",
+    length_l_m: "",
+    depth_df_m: "",
+    cohesion_c_kpa: "",
+    friction_angle_phi_deg: "",
+    bulk_unit_weight_gamma_kn_m3: "",
+    submerged_unit_weight_gamma_sub_kn_m3: "",
+    water_table_depth_dw_m: "",
+    load_inclination_alpha_deg: "",
+    factor_of_safety: "",
+  });
 
   const standardsQ = useQuery({
     queryKey: ["bis-standards"],
@@ -260,7 +303,14 @@ export function StandardsRegistryPanel() {
   });
 
   async function submitCheck(
-    endpoint: "beam-lsm" | "short-column" | "load-combinations" | "seismic-base-shear",
+    endpoint:
+      | "beam-lsm"
+      | "beam-detailed"
+      | "short-column"
+      | "load-combinations"
+      | "wind-load"
+      | "seismic-base-shear"
+      | "bearing-capacity",
     payload: Record<string, unknown>,
   ) {
     setCalcError(null);
@@ -311,9 +361,12 @@ export function StandardsRegistryPanel() {
           [
             ["registry", "BIS Registry"],
             ["beam", "IS 456 Beam LSM"],
+            ["beamDetailed", "IS 456 Doubly + Stirrups"],
             ["column", "IS 456 Short Column"],
-            ["combos", "IS 875 / Table 18 Combos"],
-            ["seismic", "IS 1893:2016 Base Shear"],
+            ["combos", "IS 875 / Table 18"],
+            ["wind", "IS 875-3 Wind"],
+            ["seismic", "IS 1893:2016 Seismic"],
+            ["bearing", "IS 6403 Bearing"],
           ] as Array<[TabId, string]>
         ).map(([id, label]) => (
           <button
@@ -462,6 +515,153 @@ export function StandardsRegistryPanel() {
             </select>
             <span className="text-[11px] text-amber-200">All inputs are explicit — zero hidden defaults.</span>
           </div>
+
+          {tab === "beamDetailed" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitCheck("beam-detailed", {
+                  member_label: beamDet.member_label,
+                  b_mm: Number(beamDet.b_mm),
+                  overall_depth_mm: Number(beamDet.overall_depth_mm),
+                  effective_cover_tension_mm: Number(beamDet.effective_cover_tension_mm),
+                  effective_cover_compression_mm: Number(beamDet.effective_cover_compression_mm),
+                  fck_mpa: Number(beamDet.fck_mpa),
+                  fy_mpa: Number(beamDet.fy_mpa),
+                  factored_moment_knm: Number(beamDet.factored_moment_knm),
+                  factored_shear_kn: Number(beamDet.factored_shear_kn),
+                  stirrup_dia_mm: Number(beamDet.stirrup_dia_mm),
+                  stirrup_legs: Number(beamDet.stirrup_legs),
+                  stirrup_fy_mpa: Number(beamDet.stirrup_fy_mpa),
+                });
+              }}
+              className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs sm:grid-cols-3"
+            >
+              <input required placeholder="Member label (e.g. B1)" value={beamDet.member_label} onChange={(e) => setBeamDet({ ...beamDet, member_label: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Width b (mm)" value={beamDet.b_mm} onChange={(e) => setBeamDet({ ...beamDet, b_mm: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Overall depth D (mm)" value={beamDet.overall_depth_mm} onChange={(e) => setBeamDet({ ...beamDet, overall_depth_mm: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Tension cover (mm)" value={beamDet.effective_cover_tension_mm} onChange={(e) => setBeamDet({ ...beamDet, effective_cover_tension_mm: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Compression cover d' (mm)" value={beamDet.effective_cover_compression_mm} onChange={(e) => setBeamDet({ ...beamDet, effective_cover_compression_mm: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Concrete f_ck (MPa, >=20)" value={beamDet.fck_mpa} onChange={(e) => setBeamDet({ ...beamDet, fck_mpa: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <select value={beamDet.fy_mpa} onChange={(e) => setBeamDet({ ...beamDet, fy_mpa: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+                <option value="250">Main steel Fe 250</option>
+                <option value="415">Main steel Fe 415</option>
+                <option value="500">Main steel Fe 500</option>
+                <option value="550">Main steel Fe 550</option>
+              </select>
+              <input required type="number" step="any" placeholder="Factored M_u (kN·m)" value={beamDet.factored_moment_knm} onChange={(e) => setBeamDet({ ...beamDet, factored_moment_knm: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Factored V_u (kN)" value={beamDet.factored_shear_kn} onChange={(e) => setBeamDet({ ...beamDet, factored_shear_kn: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Stirrup bar dia (mm)" value={beamDet.stirrup_dia_mm} onChange={(e) => setBeamDet({ ...beamDet, stirrup_dia_mm: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" min="2" max="8" placeholder="Stirrup legs (2–8)" value={beamDet.stirrup_legs} onChange={(e) => setBeamDet({ ...beamDet, stirrup_legs: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <select value={beamDet.stirrup_fy_mpa} onChange={(e) => setBeamDet({ ...beamDet, stirrup_fy_mpa: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+                <option value="250">Stirrup Fe 250</option>
+                <option value="415">Stirrup Fe 415</option>
+                <option value="500">Stirrup Fe 500</option>
+              </select>
+              <button type="submit" disabled={calcRunning} className="rounded-lg bg-cyan-600 px-4 py-1.5 font-medium text-white hover:bg-cyan-500 disabled:opacity-50 sm:col-span-3">
+                {calcRunning ? "Calculating…" : "Run Doubly Reinforced + Stirrup Design"}
+              </button>
+            </form>
+          )}
+
+          {tab === "wind" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitCheck("wind-load", {
+                  structure_label: wind.structure_label,
+                  basic_wind_speed_vb_ms: Number(wind.basic_wind_speed_vb_ms),
+                  height_z_m: Number(wind.height_z_m),
+                  terrain_category: Number(wind.terrain_category),
+                  k1_probability_factor: Number(wind.k1_probability_factor),
+                  k3_topography_factor: Number(wind.k3_topography_factor),
+                  k4_cyclonic_factor: Number(wind.k4_cyclonic_factor),
+                  kd_directionality_factor: Number(wind.kd_directionality_factor),
+                  ka_area_averaging_factor: Number(wind.ka_area_averaging_factor),
+                  kc_combination_factor: Number(wind.kc_combination_factor),
+                  net_pressure_coeff_cp: wind.net_pressure_coeff_cp.trim() ? Number(wind.net_pressure_coeff_cp) : null,
+                  exposed_area_m2: wind.exposed_area_m2.trim() ? Number(wind.exposed_area_m2) : null,
+                });
+              }}
+              className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs sm:grid-cols-3"
+            >
+              <input required placeholder="Structure label" value={wind.structure_label} onChange={(e) => setWind({ ...wind, structure_label: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Basic wind speed V_b (m/s)" value={wind.basic_wind_speed_vb_ms} onChange={(e) => setWind({ ...wind, basic_wind_speed_vb_ms: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Height z (m)" value={wind.height_z_m} onChange={(e) => setWind({ ...wind, height_z_m: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <select value={wind.terrain_category} onChange={(e) => setWind({ ...wind, terrain_category: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+                <option value="1">Terrain Cat 1 (Open sea/flat)</option>
+                <option value="2">Terrain Cat 2 (Open scattered)</option>
+                <option value="3">Terrain Cat 3 (Suburban/wooded)</option>
+                <option value="4">Terrain Cat 4 (City centre)</option>
+              </select>
+              <input required type="number" step="any" placeholder="k_1 risk factor (Table 1)" value={wind.k1_probability_factor} onChange={(e) => setWind({ ...wind, k1_probability_factor: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="k_3 topography factor (>=1.0)" value={wind.k3_topography_factor} onChange={(e) => setWind({ ...wind, k3_topography_factor: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="k_4 cyclonic factor (1.0–1.3)" value={wind.k4_cyclonic_factor} onChange={(e) => setWind({ ...wind, k4_cyclonic_factor: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="K_d directionality (e.g. 0.9)" value={wind.kd_directionality_factor} onChange={(e) => setWind({ ...wind, kd_directionality_factor: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="K_a area averaging (e.g. 0.8–1.0)" value={wind.ka_area_averaging_factor} onChange={(e) => setWind({ ...wind, ka_area_averaging_factor: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="K_c combination (e.g. 0.9)" value={wind.kc_combination_factor} onChange={(e) => setWind({ ...wind, kc_combination_factor: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input type="number" step="any" placeholder="Net coeff C_p (optional)" value={wind.net_pressure_coeff_cp} onChange={(e) => setWind({ ...wind, net_pressure_coeff_cp: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input type="number" step="any" placeholder="Exposed area A m² (optional)" value={wind.exposed_area_m2} onChange={(e) => setWind({ ...wind, exposed_area_m2: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <button type="submit" disabled={calcRunning} className="rounded-lg bg-cyan-600 px-4 py-1.5 font-medium text-white hover:bg-cyan-500 disabled:opacity-50 sm:col-span-3">
+                {calcRunning ? "Calculating…" : "Compute IS 875 (Part 3):2015 Wind Load"}
+              </button>
+            </form>
+          )}
+
+          {tab === "bearing" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitCheck("bearing-capacity", {
+                  footing_label: bearing.footing_label,
+                  footing_shape: bearing.footing_shape,
+                  shear_failure_mode: bearing.shear_failure_mode,
+                  width_b_m: Number(bearing.width_b_m),
+                  length_l_m: bearing.length_l_m.trim() ? Number(bearing.length_l_m) : null,
+                  depth_df_m: Number(bearing.depth_df_m),
+                  cohesion_c_kpa: Number(bearing.cohesion_c_kpa),
+                  friction_angle_phi_deg: Number(bearing.friction_angle_phi_deg),
+                  bulk_unit_weight_gamma_kn_m3: Number(bearing.bulk_unit_weight_gamma_kn_m3),
+                  submerged_unit_weight_gamma_sub_kn_m3: bearing.submerged_unit_weight_gamma_sub_kn_m3.trim()
+                    ? Number(bearing.submerged_unit_weight_gamma_sub_kn_m3)
+                    : null,
+                  water_table_depth_dw_m: bearing.water_table_depth_dw_m.trim()
+                    ? Number(bearing.water_table_depth_dw_m)
+                    : null,
+                  load_inclination_alpha_deg: Number(bearing.load_inclination_alpha_deg),
+                  factor_of_safety: Number(bearing.factor_of_safety),
+                });
+              }}
+              className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs sm:grid-cols-3"
+            >
+              <input required placeholder="Footing label (e.g. F1)" value={bearing.footing_label} onChange={(e) => setBearing({ ...bearing, footing_label: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <select value={bearing.footing_shape} onChange={(e) => setBearing({ ...bearing, footing_shape: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+                <option value="SQUARE">Square Footing</option>
+                <option value="RECTANGULAR">Rectangular Footing</option>
+                <option value="STRIP">Strip Footing</option>
+                <option value="CIRCULAR">Circular Footing</option>
+              </select>
+              <select value={bearing.shear_failure_mode} onChange={(e) => setBearing({ ...bearing, shear_failure_mode: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+                <option value="GENERAL">General Shear Failure</option>
+                <option value="LOCAL">Local Shear Failure (2/3 c, tan φ)</option>
+              </select>
+              <input required type="number" step="any" placeholder="Width B (m)" value={bearing.width_b_m} onChange={(e) => setBearing({ ...bearing, width_b_m: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              {bearing.footing_shape === "RECTANGULAR" && (
+                <input required type="number" step="any" placeholder="Length L (m, >= B)" value={bearing.length_l_m} onChange={(e) => setBearing({ ...bearing, length_l_m: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              )}
+              <input required type="number" step="any" placeholder="Foundation depth D_f (m)" value={bearing.depth_df_m} onChange={(e) => setBearing({ ...bearing, depth_df_m: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Cohesion c (kPa, soil report)" value={bearing.cohesion_c_kpa} onChange={(e) => setBearing({ ...bearing, cohesion_c_kpa: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Friction angle φ (deg)" value={bearing.friction_angle_phi_deg} onChange={(e) => setBearing({ ...bearing, friction_angle_phi_deg: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Bulk unit wt γ (kN/m³)" value={bearing.bulk_unit_weight_gamma_kn_m3} onChange={(e) => setBearing({ ...bearing, bulk_unit_weight_gamma_kn_m3: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input type="number" step="any" placeholder="Water table D_w m (optional)" value={bearing.water_table_depth_dw_m} onChange={(e) => setBearing({ ...bearing, water_table_depth_dw_m: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input type="number" step="any" placeholder="Submerged γ' kN/m³ (if D_w < D_f)" value={bearing.submerged_unit_weight_gamma_sub_kn_m3} onChange={(e) => setBearing({ ...bearing, submerged_unit_weight_gamma_sub_kn_m3: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Load inclination α (deg)" value={bearing.load_inclination_alpha_deg} onChange={(e) => setBearing({ ...bearing, load_inclination_alpha_deg: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <input required type="number" step="any" placeholder="Factor of safety (e.g. 2.5 or 3.0)" value={bearing.factor_of_safety} onChange={(e) => setBearing({ ...bearing, factor_of_safety: e.target.value })} className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5" />
+              <button type="submit" disabled={calcRunning} className="rounded-lg bg-cyan-600 px-4 py-1.5 font-medium text-white hover:bg-cyan-500 disabled:opacity-50 sm:col-span-2">
+                {calcRunning ? "Calculating…" : "Compute IS 6403:1981 Bearing Capacity"}
+              </button>
+            </form>
+          )}
 
           {tab === "beam" && (
             <form

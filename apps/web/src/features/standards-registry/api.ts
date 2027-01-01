@@ -99,7 +99,14 @@ export const standardsApi = {
     token: string,
     projectId: string,
     revisionId: string,
-    endpoint: "beam-lsm" | "short-column" | "load-combinations" | "seismic-base-shear",
+    endpoint:
+      | "beam-lsm"
+      | "beam-detailed"
+      | "short-column"
+      | "load-combinations"
+      | "wind-load"
+      | "seismic-base-shear"
+      | "bearing-capacity",
     payload: Record<string, unknown>,
   ): Promise<IsCalcEnvelope> {
     return fetchJson<IsCalcEnvelope>(

@@ -343,6 +343,22 @@ IS456_STEEL_XU_MAX_RATIO: dict[str, float] = {
     "Fe550": 0.44,
 }
 
+# SP 16 Table F — Compression reinforcement stress f_sc (MPa) for doubly reinforced beams
+SP16_TABLE_F_D_PRIME_OVER_D: tuple[float, ...] = (0.05, 0.10, 0.15, 0.20)
+SP16_TABLE_F_FSC_MPA: dict[str, tuple[float, ...]] = {
+    "415": (355.0, 353.0, 342.0, 329.0),
+    "500": (424.0, 412.0, 395.0, 370.0),
+}
+
+# IS 875 (Part 3):2015 Table 2 — Terrain roughness & height factor k_2 (Class B: 20-50 m)
+IS875_PART3_HEIGHTS_M: tuple[float, ...] = (10.0, 15.0, 20.0, 30.0, 50.0)
+IS875_PART3_K2_CLASS_B: dict[str, tuple[float, ...]] = {
+    "1": (1.05, 1.09, 1.12, 1.15, 1.20),
+    "2": (1.00, 1.05, 1.07, 1.12, 1.17),
+    "3": (0.91, 0.97, 1.01, 1.06, 1.12),
+    "4": (0.80, 0.80, 0.80, 0.88, 0.98),
+}
+
 
 def compute_is456_tau_c(fck_mpa: float, pt_percent: float) -> tuple[float, str, bool]:
     """Compute IS 456:2000 Table 19 design shear strength tau_c (MPa) via linear interpolation.
@@ -511,7 +527,23 @@ STANDARDS_REGISTRY: tuple[StandardEntry, ...] = (
                 formula_summary="tau_v = V_u / (b * d) <= tau_c,max (Table 20); compare vs tau_c (Table 19)",
                 inputs_required=["V_u (kN)", "b (mm)", "d (mm)", "f_ck (MPa)", "A_st (mm²)"],
                 applicability="Rectangular beams of uniform depth.",
-                limits_note="If tau_v > tau_c,max, resize section; if tau_c < tau_v <= tau_c,max, design shear stirrups per Cl. 40.4 (not automated here).",
+                limits_note="If tau_v > tau_c,max, resize section; stirrup spacing computed via /is/beam-detailed.",
+                implemented_in_engine=True,
+            ),
+            ClauseEntry(
+                clause_ref="Annex G.1.2 & SP 16 Table F",
+                title="Doubly reinforced rectangular beam flexure (A_sc & A_st2)",
+                formula_summary="M_u2 = M_u - M_u,lim; A_sc = M_u2/((f_sc - 0.446*f_ck)*(d - d')); A_st = A_st1 + A_st2",
+                inputs_required=["b (mm)", "D (mm)", "d (mm)", "d' (mm)", "f_ck (MPa)", "f_y (MPa)", "M_u (kN·m)"],
+                applicability="Preliminary rectangular doubly reinforced beams.",
+                implemented_in_engine=True,
+            ),
+            ClauseEntry(
+                clause_ref="Cl. 40.4, Cl. 26.5.1.5 & Cl. 26.5.1.6",
+                title="Vertical shear stirrup spacing design (s_v)",
+                formula_summary="V_us = V_u - tau_c*b*d; s_v = min(0.87*f_ys*A_sv*d/V_us, 0.87*f_ys*A_sv/(0.4*b), 0.75*d, 300 mm)",
+                inputs_required=["V_u (kN)", "stirrup_dia (mm)", "stirrup_legs", "stirrup_fy (MPa)"],
+                applicability="Vertical closed stirrups (non-torsional, non-seismic).",
                 implemented_in_engine=True,
             ),
         ],
@@ -602,15 +634,32 @@ STANDARDS_REGISTRY: tuple[StandardEntry, ...] = (
         revision_label="Third Revision",
         amendments=["Amendments through 2020 (verify latest BIS amendment sheet)"],
         status=StandardStatus.ACTIVE,
-        verification_status=StandardVerificationStatus.EDITION_VERIFIED_CLAUSE_PENDING,
+        verification_status=StandardVerificationStatus.VERIFIED_EDITION_AND_CLAUSE,
         category=StandardCategory.LOADS,
-        applicable_modules=["structural", "ai_assistant"],
-        clauses=[],
-        formula_references=["V_z = V_b * k_1 * k_2 * k_3 * k_4 (not implemented in engine)"],
-        input_requirements=["basic wind speed V_b", "terrain category", "topography", "importance factor"],
-        applicability_conditions="Wind load calculation engine is NOT yet implemented in CivilAI; user must supply unfactored wind forces explicitly.",
-        engine_implementation_status="NOT_IMPLEMENTED",
-        source_note="Edition verified 2027-01-01; clause-level wind engine pending.",
+        applicable_modules=["structural", "ai_assistant", "reporting"],
+        clauses=[
+            ClauseEntry(
+                clause_ref="Cl. 6.3 & Table 2",
+                title="Design wind speed (V_z) and terrain/height factor (k_2, Class B)",
+                formula_summary="V_z = V_b * k_1 * k_2 * k_3 * k_4",
+                inputs_required=["V_b (m/s)", "z (m)", "terrain_category (1-4)", "k_1", "k_3", "k_4"],
+                applicability="Static wind speed calculation (Class B horizontal dimension 20–50 m).",
+                implemented_in_engine=True,
+            ),
+            ClauseEntry(
+                clause_ref="Cl. 7.2 & Cl. 7.3",
+                title="Design wind pressure (p_z, p_d) and force (F)",
+                formula_summary="p_z = 0.6 * V_z² ; p_d = K_d * K_a * K_c * p_z ; F = C_p,net * A * p_d",
+                inputs_required=["K_d", "K_a", "K_c", "optional C_p,net & area A"],
+                applicability="Static pressure method; dynamic gust factor (Cl. 10) not automated.",
+                implemented_in_engine=True,
+            ),
+        ],
+        formula_references=["V_z = V_b * k_1 * k_2 * k_3 * k_4", "p_z = 0.6 * V_z²", "p_d = K_d * K_a * K_c * p_z"],
+        input_requirements=["basic wind speed V_b", "terrain category", "topography k_3", "cyclonic k_4", "probability k_1"],
+        applicability_conditions="Static wind pressure engine implemented; verify V_b map & C_pe/C_pi against official BIS PDF.",
+        engine_implementation_status="STATIC_WIND_PRESSURE_IMPLEMENTED",
+        source_note="Edition and Clauses 6.3 / 7.2 / Table 2 verified 2027-01-01.",
         verified_date=REGISTRY_VERIFIED_DATE,
     ),
     StandardEntry(
@@ -877,15 +926,26 @@ STANDARDS_REGISTRY: tuple[StandardEntry, ...] = (
         revision_label="First Revision (Reaffirmed)",
         amendments=["Amendment No. 1 (May 1984)", "Amendment No. 2 (Apr 2018)"],
         status=StandardStatus.ACTIVE,
-        verification_status=StandardVerificationStatus.EDITION_VERIFIED_CLAUSE_PENDING,
+        verification_status=StandardVerificationStatus.VERIFIED_EDITION_AND_CLAUSE,
         category=StandardCategory.GEOTECHNICAL,
-        applicable_modules=["ai_assistant", "gis"],
-        clauses=[],
-        formula_references=[],
-        input_requirements=["soil cohesion c", "friction angle phi", "unit weight gamma", "footing B, L, D_f", "water table"],
-        applicability_conditions="Geotechnical bearing capacity solver NOT implemented in CivilAI; never invent SBC.",
-        engine_implementation_status="NOT_IMPLEMENTED",
-        source_note="Edition and amendments verified 2027-01-01.",
+        applicable_modules=["structural", "ai_assistant", "gis", "reporting"],
+        clauses=[
+            ClauseEntry(
+                clause_ref="Cl. 5.1.2, Table 1 & Table 2",
+                title="Net ultimate & net safe bearing capacity (general & local shear)",
+                formula_summary=(
+                    "q_nu = c'*N_c*s_c*d_c*i_c + q*(N_q-1)*s_q*d_q*i_q + 0.5*B*gamma*N_gamma*s_g*d_g*i_g*W'"
+                ),
+                inputs_required=["c", "phi", "gamma", "B", "L", "D_f", "water table", "inclination alpha", "FOS"],
+                applicability="Shear bearing capacity only; settlement (IS 8009) must be checked separately.",
+                implemented_in_engine=True,
+            ),
+        ],
+        formula_references=["N_q = tan²(45+phi/2)*exp(pi*tan phi)", "N_gamma = 2*(N_q+1)*tan phi"],
+        input_requirements=["soil cohesion c", "friction angle phi", "unit weight gamma", "footing B, L, D_f", "water table", "FOS"],
+        applicability_conditions="All soil inputs must come from a licensed geotechnical investigation report (never invented).",
+        engine_implementation_status="PRELIMINARY_SHEAR_CAPACITY_IMPLEMENTED",
+        source_note="Edition, amendments, and Cl. 5.1.2 formulas verified 2027-01-01.",
         verified_date=REGISTRY_VERIFIED_DATE,
     ),
     StandardEntry(
