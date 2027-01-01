@@ -39,6 +39,36 @@ from app.modules.structural.is_extended_checks import (
     compute_is875_wind_load,
     compute_is6403_bearing_capacity,
 )
+from app.modules.structural.is_geo_qto_checks import (
+    Is1200DeductionRequest,
+    Is1498SoilClassRequest,
+    Is2911PileCapacityRequest,
+    Is8009SettlementRequest,
+    compute_is1200_deduction_check,
+    compute_is1498_soil_classification,
+    compute_is2911_pile_capacity,
+    compute_is8009_elastic_settlement,
+)
+from app.modules.structural.is_rc_seismic_checks import (
+    Is456BiaxialColumnRequest,
+    Is456TBeamRequest,
+    Is456TorsionCheckRequest,
+    Is1893DistributionRequest,
+    Is13920DuctileCheckRequest,
+    compute_is456_biaxial_slender_column_check,
+    compute_is456_flanged_beam_check,
+    compute_is456_torsion_check,
+    compute_is1893_distribution_and_drift,
+    compute_is13920_ductile_check,
+)
+from app.modules.structural.is_steel_mix_checks import (
+    Is800SteelCheckRequest,
+    Is875GustCheckRequest,
+    Is10262MixDesignRequest,
+    compute_is800_steel_member_check,
+    compute_is875_gust_factor,
+    compute_is10262_mix_design,
+)
 from app.modules.structural.schemas import (
     Beam2DCheckRequest,
     DemonstrationModelResponse,
@@ -791,6 +821,182 @@ def run_is6403_bearing_capacity_check(
         action="structural.is6403_bearing_capacity_checked",
     )
     return envelope
+
+
+def _run_and_persist_is(
+    *,
+    db: Session,
+    request: Request,
+    current_user: User,
+    project_id: UUID,
+    revision_id: UUID,
+    linked_element_ids: list[UUID],
+    action: str,
+    envelope_fn,
+    allow_estimator: bool = False,
+) -> CalculationEnvelope:
+    roles = {UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER}
+    if allow_estimator:
+        roles.add(UserRole.ESTIMATOR)
+    require_project_role(db, project_id=project_id, user=current_user, allowed_roles=roles)
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    _validate_linked_elements(db, project_id=project_id, element_ids=linked_element_ids)
+    try:
+        envelope = envelope_fn()
+    except ValueError as exc:
+        raise CivilAIError(
+            status_code=400,
+            error_code="ENGINEERING_INPUT_ERROR",
+            message=str(exc),
+            recoverable=True,
+        ) from exc
+    _persist_calc_run(db, request=request, actor=current_user, envelope=envelope, action=action)
+    return envelope
+
+
+@router.post("/is/torsion", response_model=CalculationEnvelope)
+def run_is456_torsion(
+    project_id: UUID, revision_id: UUID, payload: Is456TorsionCheckRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is456_torsion_checked",
+        envelope_fn=lambda: compute_is456_torsion_check(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/t-beam", response_model=CalculationEnvelope)
+def run_is456_t_beam(
+    project_id: UUID, revision_id: UUID, payload: Is456TBeamRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is456_t_beam_checked",
+        envelope_fn=lambda: compute_is456_flanged_beam_check(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/biaxial-column", response_model=CalculationEnvelope)
+def run_is456_biaxial_column(
+    project_id: UUID, revision_id: UUID, payload: Is456BiaxialColumnRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is456_biaxial_column_checked",
+        envelope_fn=lambda: compute_is456_biaxial_slender_column_check(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/ductile-is13920", response_model=CalculationEnvelope)
+def run_is13920_ductile(
+    project_id: UUID, revision_id: UUID, payload: Is13920DuctileCheckRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is13920_ductile_checked",
+        envelope_fn=lambda: compute_is13920_ductile_check(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/seismic-distribution", response_model=CalculationEnvelope)
+def run_is1893_distribution(
+    project_id: UUID, revision_id: UUID, payload: Is1893DistributionRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is1893_distribution_checked",
+        envelope_fn=lambda: compute_is1893_distribution_and_drift(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/wind-gust", response_model=CalculationEnvelope)
+def run_is875_gust(
+    project_id: UUID, revision_id: UUID, payload: Is875GustCheckRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is875_gust_checked",
+        envelope_fn=lambda: compute_is875_gust_factor(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/steel-member", response_model=CalculationEnvelope)
+def run_is800_steel(
+    project_id: UUID, revision_id: UUID, payload: Is800SteelCheckRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is800_steel_checked",
+        envelope_fn=lambda: compute_is800_steel_member_check(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/mix-design", response_model=CalculationEnvelope)
+def run_is10262_mix(
+    project_id: UUID, revision_id: UUID, payload: Is10262MixDesignRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is10262_mix_designed",
+        envelope_fn=lambda: compute_is10262_mix_design(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/soil-classification", response_model=CalculationEnvelope)
+def run_is1498_soil(
+    project_id: UUID, revision_id: UUID, payload: Is1498SoilClassRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is1498_soil_classified",
+        envelope_fn=lambda: compute_is1498_soil_classification(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/settlement", response_model=CalculationEnvelope)
+def run_is8009_settlement(
+    project_id: UUID, revision_id: UUID, payload: Is8009SettlementRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is8009_settlement_checked",
+        envelope_fn=lambda: compute_is8009_elastic_settlement(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/pile-capacity", response_model=CalculationEnvelope)
+def run_is2911_pile(
+    project_id: UUID, revision_id: UUID, payload: Is2911PileCapacityRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="structural.is2911_pile_checked",
+        envelope_fn=lambda: compute_is2911_pile_capacity(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
+
+
+@router.post("/is/qto-deductions", response_model=CalculationEnvelope)
+def run_is1200_deductions(
+    project_id: UUID, revision_id: UUID, payload: Is1200DeductionRequest, request: Request,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    return _run_and_persist_is(
+        db=db, request=request, current_user=current_user, project_id=project_id, revision_id=revision_id,
+        linked_element_ids=payload.linked_element_ids, action="qto_cost.is1200_deductions_checked",
+        allow_estimator=True,
+        envelope_fn=lambda: compute_is1200_deduction_check(project_id=project_id, revision_id=revision_id, payload=payload, executed_by=current_user.id),
+    )
 
 
 @router.post("/code-design")

@@ -3437,6 +3437,822 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/torsion": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is456 Torsion",
+        "operationId": "run_is456_torsion_api_v1_projects__project_id__revisions__revision_id__structural_is_torsion_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is456TorsionCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/t-beam": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is456 T Beam",
+        "operationId": "run_is456_t_beam_api_v1_projects__project_id__revisions__revision_id__structural_is_t_beam_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is456TBeamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/biaxial-column": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is456 Biaxial Column",
+        "operationId": "run_is456_biaxial_column_api_v1_projects__project_id__revisions__revision_id__structural_is_biaxial_column_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is456BiaxialColumnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/ductile-is13920": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is13920 Ductile",
+        "operationId": "run_is13920_ductile_api_v1_projects__project_id__revisions__revision_id__structural_is_ductile_is13920_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is13920DuctileCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/seismic-distribution": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is1893 Distribution",
+        "operationId": "run_is1893_distribution_api_v1_projects__project_id__revisions__revision_id__structural_is_seismic_distribution_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is1893DistributionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/wind-gust": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is875 Gust",
+        "operationId": "run_is875_gust_api_v1_projects__project_id__revisions__revision_id__structural_is_wind_gust_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is875GustCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/steel-member": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is800 Steel",
+        "operationId": "run_is800_steel_api_v1_projects__project_id__revisions__revision_id__structural_is_steel_member_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is800SteelCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/mix-design": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is10262 Mix",
+        "operationId": "run_is10262_mix_api_v1_projects__project_id__revisions__revision_id__structural_is_mix_design_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is10262MixDesignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/soil-classification": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is1498 Soil",
+        "operationId": "run_is1498_soil_api_v1_projects__project_id__revisions__revision_id__structural_is_soil_classification_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is1498SoilClassRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/settlement": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is8009 Settlement",
+        "operationId": "run_is8009_settlement_api_v1_projects__project_id__revisions__revision_id__structural_is_settlement_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is8009SettlementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/pile-capacity": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is2911 Pile",
+        "operationId": "run_is2911_pile_api_v1_projects__project_id__revisions__revision_id__structural_is_pile_capacity_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is2911PileCapacityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/qto-deductions": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is1200 Deductions",
+        "operationId": "run_is1200_deductions_api_v1_projects__project_id__revisions__revision_id__structural_is_qto_deductions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is1200DeductionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/code-design": {
       "post": {
         "tags": [
@@ -8488,6 +9304,44 @@
         "title": "ConceptBuildingRequest",
         "description": "Explicit user-supplied geometry parameters for a conceptual commercial building RC frame.\n\nEvery structural/dimensional input is strictly required with NO hidden engineering defaults.\nGrid layout may be specified using explicit ``grid_spacing_x_m`` / ``grid_spacing_y_m``\n(checked for exact consistency with building dimensions) or ``bays_x`` / ``bays_y``.\nGenerated output is tagged PARAMETRIC_GENERATOR_UNVERIFIED and is NOT a verified structural design."
       },
+      "ConcreteDeductionItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "item_type": {
+            "type": "string",
+            "enum": [
+              "OPENING",
+              "EMBEDDED_PIPE",
+              "BEAM_END",
+              "REBAR_STEEL"
+            ],
+            "title": "Item Type"
+          },
+          "cross_section_area_m2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Cross Section Area M2"
+          },
+          "volume_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Volume M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "item_type",
+          "cross_section_area_m2",
+          "volume_m3"
+        ],
+        "title": "ConcreteDeductionItem"
+      },
       "CoordinateTransformRequest": {
         "properties": {
           "geojson": {
@@ -11082,6 +11936,380 @@
         "title": "InterpretedRequirement",
         "description": "Structured interpretation of what the user requested before tool execution."
       },
+      "Is10262MixDesignRequest": {
+        "properties": {
+          "mix_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Mix Label"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 10.0,
+            "title": "Fck Mpa"
+          },
+          "assumed_std_dev_s_mpa": {
+            "type": "number",
+            "maximum": 12.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Assumed Std Dev S Mpa"
+          },
+          "nominal_max_agg_mm": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              40
+            ],
+            "title": "Nominal Max Agg Mm"
+          },
+          "target_slump_mm": {
+            "type": "number",
+            "maximum": 200.0,
+            "minimum": 25.0,
+            "title": "Target Slump Mm"
+          },
+          "admixture_water_reduction_pct": {
+            "type": "number",
+            "maximum": 35.0,
+            "minimum": 0.0,
+            "title": "Admixture Water Reduction Pct"
+          },
+          "wc_ratio": {
+            "type": "number",
+            "maximum": 0.7,
+            "exclusiveMinimum": 0.25,
+            "title": "Wc Ratio"
+          },
+          "max_wc_ratio_durability": {
+            "type": "number",
+            "maximum": 0.7,
+            "exclusiveMinimum": 0.25,
+            "title": "Max Wc Ratio Durability"
+          },
+          "min_cement_kg_m3": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 200.0,
+            "title": "Min Cement Kg M3"
+          },
+          "max_cement_kg_m3": {
+            "type": "number",
+            "maximum": 600.0,
+            "minimum": 350.0,
+            "title": "Max Cement Kg M3"
+          },
+          "ca_volume_fraction": {
+            "type": "number",
+            "maximum": 0.75,
+            "exclusiveMinimum": 0.4,
+            "title": "Ca Volume Fraction"
+          },
+          "sg_cement": {
+            "type": "number",
+            "maximum": 3.5,
+            "exclusiveMinimum": 2.5,
+            "title": "Sg Cement"
+          },
+          "sg_ca": {
+            "type": "number",
+            "maximum": 3.2,
+            "exclusiveMinimum": 2.2,
+            "title": "Sg Ca"
+          },
+          "sg_fa": {
+            "type": "number",
+            "maximum": 3.0,
+            "exclusiveMinimum": 2.2,
+            "title": "Sg Fa"
+          },
+          "sg_water": {
+            "type": "number",
+            "maximum": 1.05,
+            "exclusiveMinimum": 0.95,
+            "title": "Sg Water",
+            "default": 1.0
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "mix_label",
+          "fck_mpa",
+          "assumed_std_dev_s_mpa",
+          "nominal_max_agg_mm",
+          "target_slump_mm",
+          "admixture_water_reduction_pct",
+          "wc_ratio",
+          "max_wc_ratio_durability",
+          "min_cement_kg_m3",
+          "max_cement_kg_m3",
+          "ca_volume_fraction",
+          "sg_cement",
+          "sg_ca",
+          "sg_fa"
+        ],
+        "title": "Is10262MixDesignRequest"
+      },
+      "Is1200DeductionRequest": {
+        "properties": {
+          "element_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Element Label"
+          },
+          "gross_concrete_volume_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Gross Concrete Volume M3"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConcreteDeductionItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "element_label",
+          "gross_concrete_volume_m3"
+        ],
+        "title": "Is1200DeductionRequest"
+      },
+      "Is13920DuctileCheckRequest": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "beam_b_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam B Mm"
+          },
+          "beam_d_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam D Mm"
+          },
+          "beam_effective_d_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Effective D Mm"
+          },
+          "beam_clear_span_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Clear Span Mm"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 20.0,
+            "title": "Fck Mpa"
+          },
+          "fy_mpa": {
+            "type": "integer",
+            "enum": [
+              415,
+              500,
+              550
+            ],
+            "title": "Fy Mpa"
+          },
+          "beam_tension_ast_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Tension Ast Mm2"
+          },
+          "beam_min_long_bar_dia_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beam Min Long Bar Dia Mm"
+          },
+          "provided_hinge_hoop_spacing_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Provided Hinge Hoop Spacing Mm"
+          },
+          "column_min_dim_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Column Min Dim Mm"
+          },
+          "sum_column_mc_knm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Sum Column Mc Knm"
+          },
+          "sum_beam_mb_knm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Sum Beam Mb Knm"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "beam_b_mm",
+          "beam_d_mm",
+          "beam_effective_d_mm",
+          "beam_clear_span_mm",
+          "fck_mpa",
+          "fy_mpa",
+          "beam_tension_ast_mm2",
+          "beam_min_long_bar_dia_mm",
+          "provided_hinge_hoop_spacing_mm",
+          "column_min_dim_mm",
+          "sum_column_mc_knm",
+          "sum_beam_mb_knm"
+        ],
+        "title": "Is13920DuctileCheckRequest"
+      },
+      "Is1498SoilClassRequest": {
+        "properties": {
+          "sample_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Sample Label"
+          },
+          "passing_75um_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Passing 75Um Pct"
+          },
+          "gravel_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Gravel Pct"
+          },
+          "sand_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Sand Pct"
+          },
+          "liquid_limit_ll_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 250.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquid Limit Ll Pct"
+          },
+          "plastic_limit_pl_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 150.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plastic Limit Pl Pct"
+          },
+          "cu": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cu"
+          },
+          "cc": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cc"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "sample_label",
+          "passing_75um_pct",
+          "gravel_pct",
+          "sand_pct"
+        ],
+        "title": "Is1498SoilClassRequest"
+      },
       "Is1893BaseShearRequest": {
         "properties": {
           "building_label": {
@@ -11169,6 +12397,118 @@
         ],
         "title": "Is1893BaseShearRequest",
         "description": "Explicit inputs for IS 1893 (Part 1):2016 equivalent static base shear check."
+      },
+      "Is1893DistributionRequest": {
+        "properties": {
+          "building_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Building Label"
+          },
+          "base_shear_vb_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Base Shear Vb Kn"
+          },
+          "storeys": {
+            "items": {
+              "$ref": "#/components/schemas/StoreySeismicInput"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Storeys"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "building_label",
+          "base_shear_vb_kn",
+          "storeys"
+        ],
+        "title": "Is1893DistributionRequest"
+      },
+      "Is2911PileCapacityRequest": {
+        "properties": {
+          "pile_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Pile Label"
+          },
+          "diameter_m": {
+            "type": "number",
+            "maximum": 3.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Diameter M"
+          },
+          "embedded_length_m": {
+            "type": "number",
+            "maximum": 80.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Embedded Length M"
+          },
+          "cu_tip_kpa": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cu Tip Kpa"
+          },
+          "cu_shaft_avg_kpa": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cu Shaft Avg Kpa"
+          },
+          "adhesion_factor_alpha": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Adhesion Factor Alpha"
+          },
+          "factor_of_safety": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 2.0,
+            "title": "Factor Of Safety"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "pile_label",
+          "diameter_m",
+          "embedded_length_m",
+          "cu_tip_kpa",
+          "cu_shaft_avg_kpa",
+          "adhesion_factor_alpha",
+          "factor_of_safety"
+        ],
+        "title": "Is2911PileCapacityRequest"
       },
       "Is456BeamCheckRequest": {
         "properties": {
@@ -11384,6 +12724,116 @@
         "title": "Is456BeamDetailedRequest",
         "description": "Explicit inputs for IS 456:2000 doubly reinforced flexure + vertical stirrup design."
       },
+      "Is456BiaxialColumnRequest": {
+        "properties": {
+          "member_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Member Label"
+          },
+          "b_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm"
+          },
+          "d_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "D Mm"
+          },
+          "lex_mm": {
+            "type": "number",
+            "maximum": 30000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Lex Mm"
+          },
+          "ley_mm": {
+            "type": "number",
+            "maximum": 30000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ley Mm"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 20.0,
+            "title": "Fck Mpa"
+          },
+          "fy_mpa": {
+            "type": "integer",
+            "enum": [
+              250,
+              415,
+              500,
+              550
+            ],
+            "title": "Fy Mpa"
+          },
+          "provided_asc_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Provided Asc Mm2"
+          },
+          "factored_pu_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Factored Pu Kn"
+          },
+          "applied_mux_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Applied Mux Knm"
+          },
+          "applied_muy_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Applied Muy Knm"
+          },
+          "uniaxial_mux1_knm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Uniaxial Mux1 Knm"
+          },
+          "uniaxial_muy1_knm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Uniaxial Muy1 Knm"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_label",
+          "b_mm",
+          "d_mm",
+          "lex_mm",
+          "ley_mm",
+          "fck_mpa",
+          "fy_mpa",
+          "provided_asc_mm2",
+          "factored_pu_kn",
+          "applied_mux_knm",
+          "applied_muy_knm",
+          "uniaxial_mux1_knm",
+          "uniaxial_muy1_knm"
+        ],
+        "title": "Is456BiaxialColumnRequest"
+      },
       "Is456ColumnCheckRequest": {
         "properties": {
           "member_label": {
@@ -11475,6 +12925,160 @@
         ],
         "title": "Is456ColumnCheckRequest",
         "description": "Explicit user-supplied inputs for preliminary IS 456:2000 short axial column check."
+      },
+      "Is456TBeamRequest": {
+        "properties": {
+          "member_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Member Label"
+          },
+          "bf_mm": {
+            "type": "number",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Bf Mm"
+          },
+          "bw_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Bw Mm"
+          },
+          "df_mm": {
+            "type": "number",
+            "maximum": 2000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Df Mm"
+          },
+          "effective_depth_d_mm": {
+            "type": "number",
+            "maximum": 6000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Effective Depth D Mm"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 20.0,
+            "title": "Fck Mpa"
+          },
+          "fy_mpa": {
+            "type": "integer",
+            "enum": [
+              250,
+              415,
+              500,
+              550
+            ],
+            "title": "Fy Mpa"
+          },
+          "factored_moment_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Moment Knm"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_label",
+          "bf_mm",
+          "bw_mm",
+          "df_mm",
+          "effective_depth_d_mm",
+          "fck_mpa",
+          "fy_mpa",
+          "factored_moment_knm"
+        ],
+        "title": "Is456TBeamRequest"
+      },
+      "Is456TorsionCheckRequest": {
+        "properties": {
+          "member_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Member Label"
+          },
+          "b_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm"
+          },
+          "overall_depth_mm": {
+            "type": "number",
+            "maximum": 6000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Overall Depth Mm"
+          },
+          "effective_cover_mm": {
+            "type": "number",
+            "maximum": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Effective Cover Mm"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 20.0,
+            "title": "Fck Mpa"
+          },
+          "factored_moment_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Moment Knm"
+          },
+          "factored_shear_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Shear Kn"
+          },
+          "factored_torsion_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Torsion Knm"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_label",
+          "b_mm",
+          "overall_depth_mm",
+          "effective_cover_mm",
+          "fck_mpa",
+          "factored_moment_knm",
+          "factored_shear_kn",
+          "factored_torsion_knm"
+        ],
+        "title": "Is456TorsionCheckRequest"
       },
       "Is6403BearingCapacityRequest": {
         "properties": {
@@ -11600,6 +13204,345 @@
         ],
         "title": "Is6403BearingCapacityRequest",
         "description": "Explicit geotechnical inputs from a site soil investigation report (NEVER defaulted!)."
+      },
+      "Is8009SettlementRequest": {
+        "properties": {
+          "footing_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Footing Label"
+          },
+          "net_pressure_q_kpa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Net Pressure Q Kpa"
+          },
+          "width_b_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Width B M"
+          },
+          "poissons_ratio_mu": {
+            "type": "number",
+            "exclusiveMaximum": 0.5,
+            "minimum": 0.0,
+            "title": "Poissons Ratio Mu"
+          },
+          "influence_factor_if": {
+            "type": "number",
+            "maximum": 5.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Influence Factor If"
+          },
+          "elastic_modulus_es_kpa": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Elastic Modulus Es Kpa"
+          },
+          "permissible_settlement_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Permissible Settlement Mm"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "footing_label",
+          "net_pressure_q_kpa",
+          "width_b_m",
+          "poissons_ratio_mu",
+          "influence_factor_if",
+          "elastic_modulus_es_kpa",
+          "permissible_settlement_mm"
+        ],
+        "title": "Is8009SettlementRequest"
+      },
+      "Is800SteelCheckRequest": {
+        "properties": {
+          "member_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Member Label"
+          },
+          "gross_area_ag_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Gross Area Ag Mm2"
+          },
+          "net_area_anc_mm2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Area Anc Mm2"
+          },
+          "fy_mpa": {
+            "type": "number",
+            "maximum": 700.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fy Mpa"
+          },
+          "fu_mpa": {
+            "type": "number",
+            "maximum": 900.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fu Mpa"
+          },
+          "effective_length_kl_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Effective Length Kl Mm"
+          },
+          "radius_of_gyration_r_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Radius Of Gyration R Mm"
+          },
+          "buckling_class": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "title": "Buckling Class"
+          },
+          "plastic_modulus_zp_mm3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plastic Modulus Zp Mm3"
+          },
+          "web_shear_area_av_mm2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Web Shear Area Av Mm2"
+          },
+          "demand_tension_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Tension Kn",
+            "default": 0.0
+          },
+          "demand_compression_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Compression Kn",
+            "default": 0.0
+          },
+          "demand_moment_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Moment Knm",
+            "default": 0.0
+          },
+          "demand_shear_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Demand Shear Kn",
+            "default": 0.0
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_label",
+          "gross_area_ag_mm2",
+          "fy_mpa",
+          "fu_mpa",
+          "effective_length_kl_mm",
+          "radius_of_gyration_r_mm",
+          "buckling_class"
+        ],
+        "title": "Is800SteelCheckRequest"
+      },
+      "Is875GustCheckRequest": {
+        "properties": {
+          "structure_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Structure Label"
+          },
+          "height_h_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Height H M"
+          },
+          "least_lateral_dim_d_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Least Lateral Dim D M"
+          },
+          "fundamental_freq_hz": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Fundamental Freq Hz"
+          },
+          "roughness_factor_r": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roughness Factor R"
+          },
+          "peak_factor_gv": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Factor Gv"
+          },
+          "peak_factor_gr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Factor Gr"
+          },
+          "background_factor_bs": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Background Factor Bs"
+          },
+          "size_reduction_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Reduction S"
+          },
+          "gust_energy_e": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gust Energy E"
+          },
+          "damping_beta": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Damping Beta"
+          },
+          "phi_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phi Factor"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "structure_label",
+          "height_h_m",
+          "least_lateral_dim_d_m",
+          "fundamental_freq_hz"
+        ],
+        "title": "Is875GustCheckRequest"
       },
       "Is875LoadCombinationsRequest": {
         "properties": {
@@ -15741,6 +17684,57 @@
           "disclaimer"
         ],
         "title": "StandardsLookupResponse"
+      },
+      "StoreySeismicInput": {
+        "properties": {
+          "storey_label": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Storey Label"
+          },
+          "seismic_weight_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Seismic Weight Kn"
+          },
+          "height_from_base_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Height From Base M"
+          },
+          "storey_height_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storey Height M"
+          },
+          "elastic_drift_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elastic Drift Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "storey_label",
+          "seismic_weight_kn",
+          "height_from_base_m"
+        ],
+        "title": "StoreySeismicInput"
       },
       "StructuralModelRequest": {
         "properties": {

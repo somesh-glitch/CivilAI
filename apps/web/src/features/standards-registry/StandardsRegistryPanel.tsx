@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, BookOpen, Calculator, Loader2, Search, ShieldAlert } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAppStore } from "../../lib/store";
+import { ExtendedIsTools } from "./ExtendedIsTools";
 import {
   standardsApi,
   type CalculationStepTrace,
@@ -10,7 +11,7 @@ import {
   type StandardEntry,
 } from "./api";
 
-type TabId = "registry" | "beam" | "beamDetailed" | "column" | "combos" | "wind" | "seismic" | "bearing";
+type TabId = "registry" | "beam" | "beamDetailed" | "column" | "combos" | "wind" | "seismic" | "bearing" | "more";
 
 function statusPill(status: StandardEntry["status"]) {
   if (status === "ACTIVE") return "border-sky-500/40 bg-sky-950/60 text-sky-200";
@@ -367,6 +368,7 @@ export function StandardsRegistryPanel() {
             ["wind", "IS 875-3 Wind"],
             ["seismic", "IS 1893:2016 Seismic"],
             ["bearing", "IS 6403 Bearing"],
+            ["more", "More IS Checks (12)"],
           ] as Array<[TabId, string]>
         ).map(([id, label]) => (
           <button
@@ -515,6 +517,22 @@ export function StandardsRegistryPanel() {
             </select>
             <span className="text-[11px] text-amber-200">All inputs are explicit — zero hidden defaults.</span>
           </div>
+
+          {tab === "more" && (
+            <ExtendedIsTools
+              token={token}
+              projectId={resolvedProjectId}
+              revisionId={resolvedRevisionId}
+              onResult={(env) => {
+                setCalcError(null);
+                setCalcResult(env);
+              }}
+              onError={(msg) => {
+                setCalcResult(null);
+                setCalcError(msg || null);
+              }}
+            />
+          )}
 
           {tab === "beamDetailed" && (
             <form

@@ -106,7 +106,19 @@ export const standardsApi = {
       | "load-combinations"
       | "wind-load"
       | "seismic-base-shear"
-      | "bearing-capacity",
+      | "bearing-capacity"
+      | "torsion"
+      | "t-beam"
+      | "biaxial-column"
+      | "ductile-is13920"
+      | "seismic-distribution"
+      | "wind-gust"
+      | "steel-member"
+      | "mix-design"
+      | "soil-classification"
+      | "settlement"
+      | "pile-capacity"
+      | "qto-deductions",
     payload: Record<string, unknown>,
   ): Promise<IsCalcEnvelope> {
     return fetchJson<IsCalcEnvelope>(
