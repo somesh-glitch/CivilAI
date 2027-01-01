@@ -346,6 +346,33 @@ TOOL_DEFINITIONS: tuple[ToolDefinitionResponse, ...] = (
         },
     ),
     ToolDefinitionResponse(
+        name="lookup_is_standard",
+        description=(
+            "Search CivilAI's central Indian Standards (IS/BIS) registry for verified editions, "
+            "amendments, withdrawal/supersession notices (e.g. IS 1893:2025 withdrawn, NBC 2016 "
+            "superseded by SP 7:2026 NBCS 2026), clause references, and engine implementation status."
+        ),
+        category="read",
+        mutates_state=False,
+        safety_critical=False,
+        allowed_roles=_ALL_ROLES,
+        required_inputs=["query"],
+        parameters_schema={
+            "type": "OBJECT",
+            "properties": {
+                "query": {
+                    "type": "STRING",
+                    "description": "IS code number, topic, or clause keyword (e.g. 'IS 456 shear', 'IS 1893', 'NBC 2026').",
+                },
+                "module": {
+                    "type": "STRING",
+                    "description": "Optional CivilAI module filter (structural, qto_cost, gis, bim, reporting).",
+                },
+            },
+            "required": ["query"],
+        },
+    ),
+    ToolDefinitionResponse(
         name="check_unavailable_service",
         description=(
             "Report honest availability status (HTTP 501 INTEGRATION_NOT_CONFIGURED) for "
@@ -2238,6 +2265,77 @@ def _exec_check_unavailable_service(
     )
 
 
+def _exec_lookup_is_standard(
+    ctx: ToolExecutionContext,
+    args: dict[str, Any],
+) -> ToolExecutionOutcome:
+    from app.modules.standards.registry import BIS_COPYRIGHT_NOTICE, search_standards
+
+    query = str(args.get("query") or "").strip()
+    module = str(args.get("module")).strip() if args.get("module") else None
+    matches = search_standards(query=query, module=module)
+    if not matches and query:
+        # Broaden search by matching individual IS code numbers or core tokens
+        for token in re.findall(r"\b(?:is|sp)\s*\d+\b|\b\d{3,4}\b|nbc|nbcs|seismic|shear|flexure|column|wind|dead|live|concrete|steel|soil|pile|footing|setback", query, re.IGNORECASE):
+            found = search_standards(query=token, module=module)
+            for item in found:
+                if item not in matches:
+                    matches.append(item)
+
+    if not matches:
+        msg = (
+            f"No matching Indian Standard found in CivilAI's verified registry for '{query}'. "
+            "Do NOT assume or invent an IS code, edition, clause, or safety factor. "
+            "Check official BIS catalogue (https://www.bis.gov.in)."
+        )
+        return ToolExecutionOutcome(
+            trace=ToolCallTrace(
+                tool_name="lookup_is_standard",
+                arguments={"query": query, "module": module},
+                status="EXECUTED",
+                summary=f"0 BIS registry matches for '{query}'.",
+            ),
+            model_payload={"query": query, "match_count": 0, "matches": [], "disclaimer": BIS_COPYRIGHT_NOTICE},
+            summary_text=msg,
+        )
+
+    lines: list[str] = [f"Found {len(matches)} Indian Standard record(s) in CivilAI's BIS registry:"]
+    for entry in matches[:5]:
+        status_tag = f"[{entry.status.value} | {entry.verification_status.value}]"
+        lines.append(f"\n- **{entry.code_number}** — {entry.title} {status_tag}")
+        lines.append(f"  - Revision: {entry.revision_label} (Verified: {entry.verified_date})")
+        if entry.amendments:
+            lines.append(f"  - Amendments: {'; '.join(entry.amendments)}")
+        if entry.superseded_or_transition_note:
+            lines.append(f"  - **Notice:** {entry.superseded_or_transition_note}")
+        lines.append(f"  - Engine status: `{entry.engine_implementation_status}`")
+        if entry.clauses:
+            lines.append("  - Verified/referenced clauses:")
+            for cl in entry.clauses[:4]:
+                impl = "Engine implemented" if cl.implemented_in_engine else "Reference only / NOT automated"
+                lines.append(f"    - **{cl.clause_ref}** ({cl.title}): {cl.formula_summary or cl.applicability} [{impl}]")
+    lines.append(
+        "\n**Epistemic note:** Items tagged `VERIFIED_EDITION_AND_CLAUSE` reflect verified references; "
+        "items tagged `EDITION_VERIFIED_CLAUSE_PENDING` require verification against official BIS PDFs "
+        "before design use. This lookup does NOT certify code compliance."
+    )
+    return ToolExecutionOutcome(
+        trace=ToolCallTrace(
+            tool_name="lookup_is_standard",
+            arguments={"query": query, "module": module},
+            status="EXECUTED",
+            summary=f"Returned {len(matches)} BIS registry entry/entries for '{query}'.",
+        ),
+        model_payload={
+            "query": query,
+            "match_count": len(matches),
+            "matches": [m.model_dump(mode="json") for m in matches[:5]],
+            "disclaimer": BIS_COPYRIGHT_NOTICE,
+        },
+        summary_text="\n".join(lines),
+    )
+
+
 _TOOL_EXECUTORS = {
     "get_project_info": _exec_get_project_info,
     "get_calculation_status": _exec_get_calculation_status,
@@ -2247,6 +2345,7 @@ _TOOL_EXECUTORS = {
     "generate_concept_bim": _exec_generate_concept_bim,
     "run_beam_2d_check": _exec_run_beam_2d_check,
     "run_tributary_load_check": _exec_run_tributary_load_check,
+    "lookup_is_standard": _exec_lookup_is_standard,
     "check_unavailable_service": _exec_check_unavailable_service,
 }
 

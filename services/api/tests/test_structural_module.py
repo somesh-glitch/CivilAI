@@ -881,7 +881,7 @@ def test_router_dsm_validate_analyze_and_report_html_markdown_json() -> None:
     )
     assert r_html.status_code == 200
     assert "DEMONSTRATION" in r_html.text
-    assert "no code capacity design checks" in r_html.text.lower()
+    assert "not certified construction designs" in r_html.text.lower()
     assert "<script>alert(1)</script>" not in r_html.text
 
     r_md = client.get(

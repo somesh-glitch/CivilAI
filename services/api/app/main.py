@@ -25,6 +25,7 @@ from app.modules.projects.router import router as projects_router
 from app.modules.qto_cost.router import router as qto_cost_router
 from app.modules.reporting.router import router as reporting_router
 from app.modules.schedule_4d.router import router as schedule_4d_router
+from app.modules.standards.router import router as standards_router
 from app.modules.structural.router import router as structural_router
 from app.modules.validation.router import router as validation_router
 
@@ -69,6 +70,7 @@ app.include_router(qto_cost_router)
 app.include_router(schedule_4d_router)
 app.include_router(reporting_router)
 app.include_router(ai_assistant_router)
+app.include_router(standards_router)
 
 
 @app.middleware("http")
@@ -146,18 +148,21 @@ def module_status() -> dict[str, Any]:
                 "id": "structural",
                 "name": "Structural Analysis & Design",
                 "readiness": "PROTOTYPE" if db_ok else "UNAVAILABLE",
-                "stage": "Stage 6",
-                "summary": "5-stage workflow: model prep, Pint input validation, NumPy/SciPy 2D Euler-Bernoulli DSM frame solver, stored calculation reports, and engineer approval gate. OpenSeesPy and code design checks remain unavailable.",
+                "stage": "Stage 6 + IS Upgrade",
+                "summary": "2D Euler-Bernoulli DSM solver plus preliminary IS 456:2000 (Am. 1-6), IS 875, and IS 1893 (Part 1):2016 checks with step-by-step clause traces and ENGINEER_REVIEW_REQUIRED gate. Full certified design & OpenSeesPy remain unavailable.",
                 "real_capabilities": [
                     "NumPy + SciPy 2D plane frame & beam DSM solver",
+                    "IS 456:2000 preliminary beam LSM & short axial column checks",
+                    "IS 456 Table 18 / IS 875 limit state load combinations",
+                    "IS 1893 (Part 1):2016 equivalent static base shear check",
                     "Strict Pint unit, completeness & matrix stability validation",
-                    "Equilibrium checks & closed-form benchmark cross-checks",
                     "Stored calculation runs & HTML/Markdown/JSON reports",
                     "ENGINEER-only approval gate with SHA-256 inputs hash",
                 ],
                 "planned_integrations": [
                     "Python 3.12 OpenSeesPy 3D FEA worker",
-                    "Code capacity design checks (IS/ACI/AISC/Eurocode)",
+                    "IS 13920 ductile detailing & IS 800 steel design",
+                    "IS 6403 / IS 2911 geotechnical & foundation solvers",
                 ],
             },
             {

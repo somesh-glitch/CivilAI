@@ -1507,7 +1507,7 @@ def run_setback_check(
         module=ModuleName.GIS,
         method_name=METHOD_NAME,
         method_version=METHOD_VERSION,
-        standard_ref=None,
+        standard_ref="SP 7:2026 (NBCS 2026) — regulatory disclaimer only; local municipal bye-laws govern",
         software_engine=(
             f"shapely=={shapely.__version__};pyproj=={pyproj.__version__};pint=={pint.__version__}"
         ),
@@ -1525,7 +1525,7 @@ def run_setback_check(
             "2D horizontal footprint projection only; elevation, eaves, cantilevers, and basements are excluded.",
         ],
         limitations=[
-            "Does NOT verify local municipal zoning bylaws, building codes, easements, rights-of-way, FAR/FSI, or height limits.",
+            "Does NOT verify SP 7:2026 (NBCS 2026, which replaced NBC 2016 effective 30 April 2026) provisions, local municipal zoning bylaws, easements, rights-of-way, FAR/FSI, fire setbacks, or height limits.",
             "Does NOT perform terrain/slope analysis, flood/drainage analysis, or geotechnical suitability assessment.",
             "Does NOT query external cadastral, seismic, flood-zone, or geotechnical soil hazard APIs.",
             "Does NOT replace a legally stamped land survey prepared by a licensed surveyor.",

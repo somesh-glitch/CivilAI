@@ -184,10 +184,23 @@ def get_engine_capabilities() -> EngineCapabilitiesResponse:
         },
         code_design={
             "available": False,
-            "status": "UNAVAILABLE",
+            "status": "PRELIMINARY_IS_CHECKS_ONLY",
+            "implemented_checks": [
+                "IS 456:2000 (Am. 1-6) singly reinforced rectangular beam LSM check (/is/beam-lsm)",
+                "IS 456:2000 (Am. 1-6) short axially loaded column check (/is/short-column)",
+                "IS 456:2000 Table 18 / IS 875 limit state load combinations (/is/load-combinations)",
+                "IS 1893 (Part 1):2016 equivalent static base shear check (/is/seismic-base-shear)",
+            ],
+            "not_implemented": [
+                "Doubly reinforced / flanged / torsion RC design & shear stirrup spacing (Cl. 40.4)",
+                "IS 13920:2016 ductile detailing",
+                "IS 800:2026 / 2007 steel member design",
+                "IS 6403 / IS 2911 geotechnical & foundation design",
+                "Dynamic response spectrum / time-history seismic analysis",
+            ],
             "reason": (
-                "RC, steel, and foundation code design checks (IS 456 / IS 800 / ACI 318 / AISC 360 / Eurocode) "
-                "are not implemented. CivilAI never claims a member passes structural design."
+                "Preliminary deterministic IS 456/875/1893 checks are implemented with step-by-step clause "
+                "traceability and always return ENGINEER_REVIEW_REQUIRED. Full certified code design remains UNAVAILABLE."
             ),
             "endpoint_behavior": "POST /structural/code-design returns honest HTTP 501 INTEGRATION_NOT_CONFIGURED.",
         },
@@ -852,8 +865,9 @@ def generate_calculation_report_markdown(calc: CalcRunResponse) -> str:
         "# CivilAI Structural Calculation Report",
         "",
         "> **CRITICAL ENGINEERING NOTICE:** CivilAI is decision-support software and NOT a licensed professional engineer. "
-        "This report performs structural analysis only — **NO design code capacity checks (IS/ACI/AISC/Eurocode)** have been executed. "
-        "A qualified licensed structural engineer must review methodology and results before any real-world design or construction use.",
+        "Preliminary IS 456:2000 (Am. 1-6), IS 875, and IS 1893 (Part 1):2016 checks (when run) are NOT certified construction designs; "
+        "full detailing (IS 13920), steel (IS 800), and geotechnical (IS 6403/2911) checks are NOT implemented. "
+        "A qualified licensed structural engineer must review methodology, standards versions, and results before any real-world use.",
         "",
     ]
     if calc.is_synthetic_demo:
@@ -895,7 +909,7 @@ def generate_calculation_report_markdown(calc: CalcRunResponse) -> str:
 
     lines.extend(["", "## 3. Analysis Results"])
     for key, val in calc.outputs.items():
-        if key in {"member_results", "node_displacements", "support_reactions", "independent_check"}:
+        if key in {"member_results", "node_displacements", "support_reactions", "independent_check", "calculation_steps"}:
             continue
         inner = val.get("value") if isinstance(val, dict) else val
         unit = val.get("unit") if isinstance(val, dict) else None
@@ -903,6 +917,25 @@ def generate_calculation_report_markdown(calc: CalcRunResponse) -> str:
         unit_str = f" {unit}" if unit else ""
         note_str = f" — *{note}*" if note else ""
         lines.append(f"- **{key}:** `{_fmt_num(inner) if isinstance(inner, (int, float)) else inner}{unit_str}`{note_str}")
+
+    if "calculation_steps" in calc.outputs:
+        csteps = calc.outputs["calculation_steps"].get("value", [])
+        if isinstance(csteps, list) and csteps:
+            lines.extend(
+                [
+                    "",
+                    "### Step-by-Step Code Calculation Trace",
+                    "| # | Clause | Check | Formula | Substituted Values | Result | Limit | Status |",
+                    "| ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+                ]
+            )
+            for s in csteps:
+                res_txt = f"{s.get('result', '')} {s.get('unit') or ''}".strip()
+                lines.append(
+                    f"| {s.get('step', '')} | {s.get('clause', '')} | {s.get('title', '')} | "
+                    f"`{s.get('formula', '')}` | `{s.get('substituted_values', '')}` | {res_txt} | "
+                    f"{s.get('permissible_limit') or '—'} | `{s.get('status', '')}` |"
+                )
 
     if "support_reactions" in calc.outputs:
         sr = calc.outputs["support_reactions"].get("value", {})
@@ -1066,13 +1099,35 @@ def generate_calculation_report_html(calc: CalcRunResponse) -> str:
 
     scalar_rows = []
     for k, v in calc.outputs.items():
-        if k in {"member_results", "node_displacements", "support_reactions", "independent_check"}:
+        if k in {"member_results", "node_displacements", "support_reactions", "independent_check", "calculation_steps"}:
             continue
         inner = v.get("value") if isinstance(v, dict) else v
         unit = v.get("unit") if isinstance(v, dict) else ""
         note = v.get("formula_note") if isinstance(v, dict) else ""
         val_str = _fmt_num(inner) if isinstance(inner, (int, float)) else str(inner)
         scalar_rows.append([k, val_str, str(unit or ""), str(note or "")])
+
+    steps_html = ""
+    if "calculation_steps" in calc.outputs and isinstance(calc.outputs["calculation_steps"].get("value"), list):
+        csteps = calc.outputs["calculation_steps"]["value"]
+        if csteps:
+            st_rows = [
+                [
+                    str(s.get("step", "")),
+                    str(s.get("clause", "")),
+                    str(s.get("title", "")),
+                    str(s.get("formula", "")),
+                    str(s.get("substituted_values", "")),
+                    f"{s.get('result', '')} {s.get('unit') or ''}".strip(),
+                    str(s.get("permissible_limit") or "—"),
+                    str(s.get("status", "")),
+                ]
+                for s in csteps
+            ]
+            steps_html = "<h3>Step-by-Step Code Calculation Trace</h3>" + _rows_html(
+                ["#", "Clause", "Check", "Formula", "Substituted Values", "Result", "Limit", "Status"],
+                st_rows,
+            )
 
     ic_html = ""
     if "independent_check" in calc.outputs and isinstance(calc.outputs["independent_check"].get("value"), dict):
@@ -1135,8 +1190,9 @@ def generate_calculation_report_html(calc: CalcRunResponse) -> str:
   {demo_banner}
   <div class="banner warn">
     <strong>Engineering Notice:</strong> CivilAI is decision-support software, NOT a licensed professional engineer.
-    This report contains structural analysis outputs only — <strong>no code capacity design checks (IS/ACI/AISC/Eurocode)</strong>
-    have been performed. A qualified licensed engineer must review methodology and results before real-world use.
+    Preliminary IS 456:2000 (Am. 1-6), IS 875, and IS 1893 (Part 1):2016 checks (when run) are NOT certified construction designs;
+    full detailing (IS 13920), steel (IS 800), and geotechnical (IS 6403/2911) checks are NOT implemented.
+    A qualified licensed engineer must review methodology, standards versions, and results before real-world use.
   </div>
   <h2>1. Metadata</h2>
   <div class="meta">
@@ -1151,6 +1207,7 @@ def generate_calculation_report_html(calc: CalcRunResponse) -> str:
   </div>
   <h2>2. Summary Outputs</h2>
   {_rows_html(["Output", "Value", "Unit", "Formula / Note"], scalar_rows)}
+  {steps_html}
   {reaction_html}
   {disp_html}
   {member_html}

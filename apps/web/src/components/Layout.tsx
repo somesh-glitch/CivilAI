@@ -1,5 +1,6 @@
 import {
   Bell,
+  BookOpen,
   Box,
   Building2,
   Calculator,
@@ -111,6 +112,18 @@ export function Layout({ health, modules, children }: LayoutProps) {
           >
             <FolderPlus className="h-4 w-4" />
             New Project
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate({ view: "standards" })}
+            className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium transition ${
+              route.view === "standards"
+                ? "bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-500/30"
+                : "text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <BookOpen className="h-4 w-4" />
+            IS / BIS Standards
           </button>
         </div>
 

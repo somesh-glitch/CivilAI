@@ -206,6 +206,7 @@ class InterpretedRequirement(BaseModel):
         "bim",
         "qto_cost",
         "structural",
+        "standards",
         "validation",
         "unavailable_service",
         "safety_refusal",

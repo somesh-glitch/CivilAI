@@ -422,7 +422,7 @@ def extract_qto_for_revision(
         module=ModuleName.QTO_COST,
         method_name=method_name,
         method_version=METHOD_VERSION,
-        standard_ref=None,
+        standard_ref="IS 1200 (Part 2):2025 (disclosure annotation only — deductions not automated)",
         software_engine=engine_tag,
         inputs_json={k: v.model_dump(mode="json") for k, v in inputs_map.items()},
         outputs_json={
@@ -435,10 +435,12 @@ def extract_qto_for_revision(
             "Discrete element counts are deduplicated strictly by IFC GlobalId / element_id (1 count per unique element).",
             "Physical quantities use IFC Qto base quantity property sets first, falling back to analytic IfcExtrudedAreaSolid or IfcOpenShell mesh volume when reliably available.",
             "Concrete volume is emitted only when the element's IFC material explicitly identifies concrete.",
+            "Referenced against IS 1200 (Part 2):2025 (superseding 1974 edition) concrete measurement conventions (volume in m³).",
         ],
         limitations_json=[
             "Does not perform rebar/reinforcement detailing takeoff or formwork wastage allowances.",
             "Missing materials, units, or non-solid geometries are flagged explicitly rather than guessed.",
+            "Automated IS 1200 (Part 2):2025 deduction rules (small voids <= 0.1 m², embedded pipes <= 100 cm², beam ends <= 500 cm²) are NOT automatically applied to IFC geometry; verify quantities manually before tender/billing.",
         ],
         warnings_json=[{"code": "QTO_FLAGGED", "message": w} for w in warnings],
         inputs_hash=inputs_hash,
@@ -1143,7 +1145,7 @@ def create_cost_estimate(
         module=ModuleName.QTO_COST,
         method_name=method_name,
         method_version=METHOD_VERSION,
-        standard_ref=None,
+        standard_ref="IS 1200 (Part 2):2025 (indicative BOQ only — NOT a certified CPWD/DSR quotation)",
         software_engine=_software_engine_tag(used_ifc_binary=False),
         inputs_json={k: v.model_dump(mode="json") for k, v in inputs_map.items()},
         outputs_json={

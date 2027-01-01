@@ -9,6 +9,7 @@ import { CreateProjectPage } from "./pages/CreateProjectPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ModuleWorkspacePage } from "./pages/ModuleWorkspacePage";
 import { ProjectDetailsPage } from "./pages/ProjectDetailsPage";
+import { StandardsRegistryPanel } from "./features/standards-registry";
 
 export function App() {
   const { token, user, route, setUser, clearSession } = useAppStore();
@@ -56,6 +57,7 @@ export function App() {
     <Layout health={healthQ.data} modules={modules}>
       {route.view === "dashboard" && <DashboardPage modules={modules} />}
       {route.view === "create-project" && <CreateProjectPage />}
+      {route.view === "standards" && <StandardsRegistryPanel />}
       {route.view === "project-detail" && <ProjectDetailsPage projectId={route.projectId} />}
       {route.view === "module" && (
         <ModuleWorkspacePage module={modules.find((m) => m.id === route.moduleId)} />

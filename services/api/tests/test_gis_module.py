@@ -108,7 +108,8 @@ def test_exact_metric_rectangle_parcel_epsg_32643() -> None:
     assert env.module == ModuleName.GIS
     assert env.is_safety_critical is True
     assert env.validation_status == ValidationStatus.ENGINEER_REVIEW_REQUIRED
-    assert env.standard_ref is None
+    assert "SP 7:2026" in (env.standard_ref or "")
+    assert "disclaimer only" in (env.standard_ref or "").lower()
     assert len(env.inputs_hash) == 64
     assert isinstance(fp_wgs84, Polygon)
 

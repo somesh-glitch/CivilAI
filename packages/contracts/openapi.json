@@ -2954,13 +2954,289 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/beam-lsm": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is456 Beam Lsm Check",
+        "description": "Preliminary IS 456:2000 (Am. 1-6) singly reinforced rectangular RC beam LSM check.",
+        "operationId": "run_is456_beam_lsm_check_api_v1_projects__project_id__revisions__revision_id__structural_is_beam_lsm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is456BeamCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/short-column": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is456 Short Column Check",
+        "description": "Preliminary IS 456:2000 Cl. 39.3 / 25.4 short axially loaded RC column check.",
+        "operationId": "run_is456_short_column_check_api_v1_projects__project_id__revisions__revision_id__structural_is_short_column_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is456ColumnCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/load-combinations": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is875 Load Combinations",
+        "description": "Generate IS 456:2000 Table 18 / IS 875 limit state load combinations from explicit inputs.",
+        "operationId": "run_is875_load_combinations_api_v1_projects__project_id__revisions__revision_id__structural_is_load_combinations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is875LoadCombinationsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/is/seismic-base-shear": {
+      "post": {
+        "tags": [
+          "structural"
+        ],
+        "summary": "Run Is1893 Base Shear Check",
+        "description": "Preliminary IS 1893 (Part 1):2016 equivalent static base shear check.",
+        "operationId": "run_is1893_base_shear_check_api_v1_projects__project_id__revisions__revision_id__structural_is_seismic_base_shear_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Is1893BaseShearRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculationEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/revisions/{revision_id}/structural/code-design": {
       "post": {
         "tags": [
           "structural"
         ],
         "summary": "Code Design Not Configured",
-        "description": "Honest stub: never invent code-compliant RC/steel/foundation design outputs.",
+        "description": "Honest stub: full certified multi-standard code design (IS 800, IS 13920, ACI, Eurocode) is not configured.",
         "operationId": "code_design_not_configured_api_v1_projects__project_id__revisions__revision_id__structural_code_design_post",
         "parameters": [
           {
@@ -5508,6 +5784,157 @@
         }
       }
     },
+    "/api/v1/standards": {
+      "get": {
+        "tags": [
+          "standards"
+        ],
+        "summary": "List Standards",
+        "description": "List all tracked BIS / Indian Standard records with edition, amendment & status metadata.",
+        "operationId": "list_standards_api_v1_standards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardsListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/standards/tables": {
+      "get": {
+        "tags": [
+          "standards"
+        ],
+        "summary": "Get Reference Tables",
+        "description": "Expose verified BIS quantitative lookup tables used by CivilAI calculation engines.",
+        "operationId": "get_reference_tables_api_v1_standards_tables_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceTablesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/standards/lookup": {
+      "get": {
+        "tags": [
+          "standards"
+        ],
+        "summary": "Lookup Standards",
+        "description": "Search the central BIS standards registry for grounded citations.",
+        "operationId": "lookup_standards_api_v1_standards_lookup_get",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Keyword, IS code number, or clause reference.",
+              "default": "",
+              "title": "Query"
+            },
+            "description": "Keyword, IS code number, or clause reference."
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional CivilAI module filter.",
+              "title": "Module"
+            },
+            "description": "Optional CivilAI module filter."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardsLookupResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/standards/{code_id}": {
+      "get": {
+        "tags": [
+          "standards"
+        ],
+        "summary": "Get Standard Detail",
+        "description": "Retrieve a single BIS standard entry by registry ID or code number.",
+        "operationId": "get_standard_detail_api_v1_standards__code_id__get",
+        "parameters": [
+          {
+            "name": "code_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/modules/status": {
       "get": {
         "tags": [
@@ -6400,6 +6827,15 @@
         ],
         "title": "Beam2DCheckRequest",
         "description": "Explicit user-supplied inputs for a 2D determinate Euler-Bernoulli beam check."
+      },
+      "BeamSupportCondition": {
+        "type": "string",
+        "enum": [
+          "CANTILEVER",
+          "SIMPLY_SUPPORTED",
+          "CONTINUOUS"
+        ],
+        "title": "BeamSupportCondition"
       },
       "BimGenerateResponse": {
         "properties": {
@@ -7639,6 +8075,64 @@
         ],
         "title": "CitationItem",
         "description": "Exact persisted database record citation supporting a grounded response."
+      },
+      "ClauseEntry": {
+        "properties": {
+          "clause_ref": {
+            "type": "string",
+            "title": "Clause Ref"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "formula_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Summary"
+          },
+          "inputs_required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputs Required"
+          },
+          "applicability": {
+            "type": "string",
+            "title": "Applicability"
+          },
+          "limits_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limits Note"
+          },
+          "implemented_in_engine": {
+            "type": "boolean",
+            "title": "Implemented In Engine",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "clause_ref",
+          "title",
+          "applicability"
+        ],
+        "title": "ClauseEntry",
+        "description": "Structured reference to a single BIS clause/table/annex (no copyrighted reproduction)."
       },
       "ConceptBuildingRequest": {
         "properties": {
@@ -10171,6 +10665,15 @@
         "title": "IfcExportVerification",
         "description": "Result of reopening and validating the exported IFC binary via IfcOpenShell."
       },
+      "ImportanceClass": {
+        "type": "string",
+        "enum": [
+          "ORDINARY",
+          "IMPORTANT",
+          "CRITICAL_LIFELINE"
+        ],
+        "title": "ImportanceClass"
+      },
       "ImportedParcelSummary": {
         "properties": {
           "parcel_id": {
@@ -10291,6 +10794,7 @@
               "bim",
               "qto_cost",
               "structural",
+              "standards",
               "validation",
               "unavailable_service",
               "safety_refusal",
@@ -10360,6 +10864,366 @@
         ],
         "title": "InterpretedRequirement",
         "description": "Structured interpretation of what the user requested before tool execution."
+      },
+      "Is1893BaseShearRequest": {
+        "properties": {
+          "building_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Building Label"
+          },
+          "seismic_zone": {
+            "$ref": "#/components/schemas/SeismicZone"
+          },
+          "soil_type": {
+            "$ref": "#/components/schemas/SoilType"
+          },
+          "importance_class": {
+            "$ref": "#/components/schemas/ImportanceClass"
+          },
+          "structural_system": {
+            "$ref": "#/components/schemas/SeismicStructuralSystem"
+          },
+          "building_height_m": {
+            "type": "number",
+            "maximum": 300.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Building Height M"
+          },
+          "period_mode": {
+            "$ref": "#/components/schemas/PeriodFormulaMode"
+          },
+          "base_dimension_d_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Dimension D M"
+          },
+          "user_period_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Period S"
+          },
+          "seismic_weight_kn": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Seismic Weight Kn"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "building_label",
+          "seismic_zone",
+          "soil_type",
+          "importance_class",
+          "structural_system",
+          "building_height_m",
+          "period_mode",
+          "seismic_weight_kn"
+        ],
+        "title": "Is1893BaseShearRequest",
+        "description": "Explicit inputs for IS 1893 (Part 1):2016 equivalent static base shear check."
+      },
+      "Is456BeamCheckRequest": {
+        "properties": {
+          "member_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Member Label"
+          },
+          "b_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm"
+          },
+          "overall_depth_mm": {
+            "type": "number",
+            "maximum": 6000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Overall Depth Mm"
+          },
+          "effective_cover_mm": {
+            "type": "number",
+            "maximum": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Effective Cover Mm"
+          },
+          "span_m": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Span M"
+          },
+          "support_condition": {
+            "$ref": "#/components/schemas/BeamSupportCondition"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 20.0,
+            "title": "Fck Mpa"
+          },
+          "fy_mpa": {
+            "type": "integer",
+            "enum": [
+              250,
+              415,
+              500,
+              550
+            ],
+            "title": "Fy Mpa"
+          },
+          "factored_moment_knm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Moment Knm"
+          },
+          "factored_shear_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Shear Kn"
+          },
+          "provided_ast_mm2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provided Ast Mm2"
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_label",
+          "b_mm",
+          "overall_depth_mm",
+          "effective_cover_mm",
+          "span_m",
+          "support_condition",
+          "fck_mpa",
+          "fy_mpa",
+          "factored_moment_knm",
+          "factored_shear_kn"
+        ],
+        "title": "Is456BeamCheckRequest",
+        "description": "Explicit user-supplied inputs for preliminary IS 456:2000 RC beam LSM check."
+      },
+      "Is456ColumnCheckRequest": {
+        "properties": {
+          "member_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Member Label"
+          },
+          "b_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "B Mm"
+          },
+          "d_mm": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "D Mm"
+          },
+          "unsupported_length_mm": {
+            "type": "number",
+            "maximum": 30000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Unsupported Length Mm"
+          },
+          "effective_length_factor_k": {
+            "type": "number",
+            "maximum": 3.0,
+            "exclusiveMinimum": 0.3,
+            "title": "Effective Length Factor K"
+          },
+          "fck_mpa": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 20.0,
+            "title": "Fck Mpa"
+          },
+          "fy_mpa": {
+            "type": "integer",
+            "enum": [
+              250,
+              415,
+              500,
+              550
+            ],
+            "title": "Fy Mpa"
+          },
+          "factored_axial_load_kn": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Factored Axial Load Kn"
+          },
+          "provided_asc_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Provided Asc Mm2"
+          },
+          "bars_lapped_in_zone": {
+            "type": "boolean",
+            "title": "Bars Lapped In Zone",
+            "default": true
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "member_label",
+          "b_mm",
+          "d_mm",
+          "unsupported_length_mm",
+          "effective_length_factor_k",
+          "fck_mpa",
+          "fy_mpa",
+          "factored_axial_load_kn",
+          "provided_asc_mm2"
+        ],
+        "title": "Is456ColumnCheckRequest",
+        "description": "Explicit user-supplied inputs for preliminary IS 456:2000 short axial column check."
+      },
+      "Is875LoadCombinationsRequest": {
+        "properties": {
+          "load_label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Load Label"
+          },
+          "dead_load_value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Dead Load Value"
+          },
+          "live_load_value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Live Load Value"
+          },
+          "wind_load_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Load Value"
+          },
+          "seismic_load_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seismic Load Value"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "include_serviceability": {
+            "type": "boolean",
+            "title": "Include Serviceability",
+            "default": true
+          },
+          "linked_element_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Linked Element Ids"
+          },
+          "verified_by_user": {
+            "type": "boolean",
+            "title": "Verified By User",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "load_label",
+          "dead_load_value",
+          "live_load_value",
+          "unit"
+        ],
+        "title": "Is875LoadCombinationsRequest",
+        "description": "Unfactored user-supplied loads for IS 456 Table 18 / IS 875 limit state combinations."
       },
       "IssueCreateRequest": {
         "properties": {
@@ -11347,6 +12211,16 @@
         ],
         "title": "ParcelImportResponse",
         "description": "Response for site boundary upload or GeoJSON import."
+      },
+      "PeriodFormulaMode": {
+        "type": "string",
+        "enum": [
+          "RC_MRF_BARE",
+          "STEEL_MRF",
+          "INFILLED_OTHER",
+          "USER_SPECIFIED"
+        ],
+        "title": "PeriodFormulaMode"
       },
       "PrimaveraCompatibilityResponse": {
         "properties": {
@@ -12594,6 +13468,85 @@
         ],
         "title": "QtoSource"
       },
+      "ReferenceTablesResponse": {
+        "properties": {
+          "is456_tau_c_max_mpa": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Is456 Tau C Max Mpa"
+          },
+          "is456_tau_c_table_19": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Is456 Tau C Table 19"
+          },
+          "is456_load_combinations_table_18": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Is456 Load Combinations Table 18"
+          },
+          "is875_part1_unit_weights_kn_m3": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Is875 Part1 Unit Weights Kn M3"
+          },
+          "is875_part2_commercial_imposed_loads_kn_m2": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Is875 Part2 Commercial Imposed Loads Kn M2"
+          },
+          "is1893_zone_factors_table_3": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Is1893 Zone Factors Table 3"
+          },
+          "is1893_importance_factors_table_8": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Is1893 Importance Factors Table 8"
+          },
+          "is1893_response_reduction_table_9": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Is1893 Response Reduction Table 9"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is456_tau_c_max_mpa",
+          "is456_tau_c_table_19",
+          "is456_load_combinations_table_18",
+          "is875_part1_unit_weights_kn_m3",
+          "is875_part2_commercial_imposed_loads_kn_m2",
+          "is1893_zone_factors_table_3",
+          "is1893_importance_factors_table_8",
+          "is1893_response_reduction_table_9",
+          "disclaimer"
+        ],
+        "title": "ReferenceTablesResponse",
+        "description": "Structured BIS lookup tables exposed transparently for UI/API inspection."
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -13832,6 +14785,27 @@
         "title": "SectionInput",
         "description": "Explicit user-supplied 2D frame cross-section properties."
       },
+      "SeismicStructuralSystem": {
+        "type": "string",
+        "enum": [
+          "RC_OMRF",
+          "RC_SMRF",
+          "RC_ORDINARY_SHEAR_WALL",
+          "RC_DUCTILE_SHEAR_WALL",
+          "STEEL_SMF"
+        ],
+        "title": "SeismicStructuralSystem"
+      },
+      "SeismicZone": {
+        "type": "string",
+        "enum": [
+          "II",
+          "III",
+          "IV",
+          "V"
+        ],
+        "title": "SeismicZone"
+      },
       "SetbackCheckRequest": {
         "properties": {
           "parcel_geojson": {
@@ -13944,6 +14918,247 @@
         ],
         "title": "SetbackCheckRequest",
         "description": "Explicit user-supplied geometry and CRS parameters for a 2D parcel/footprint check.\n\nNo engineering defaults are supplied for geometries, CRS codes, or setbacks.\nEither parcel_geojson or parcel_id must be provided."
+      },
+      "SoilType": {
+        "type": "string",
+        "enum": [
+          "I",
+          "II",
+          "III"
+        ],
+        "title": "SoilType"
+      },
+      "StandardCategory": {
+        "type": "string",
+        "enum": [
+          "STRUCTURAL",
+          "LOADS",
+          "SEISMIC",
+          "STEEL",
+          "MATERIALS",
+          "GEOTECHNICAL",
+          "MEASUREMENT_QTO",
+          "BUILDING_CODE"
+        ],
+        "title": "StandardCategory"
+      },
+      "StandardEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "code_number": {
+            "type": "string",
+            "title": "Code Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "edition_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition Year"
+          },
+          "revision_label": {
+            "type": "string",
+            "title": "Revision Label"
+          },
+          "amendments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Amendments"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StandardStatus"
+          },
+          "verification_status": {
+            "$ref": "#/components/schemas/StandardVerificationStatus"
+          },
+          "category": {
+            "$ref": "#/components/schemas/StandardCategory"
+          },
+          "applicable_modules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applicable Modules"
+          },
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseEntry"
+            },
+            "type": "array",
+            "title": "Clauses"
+          },
+          "formula_references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Formula References"
+          },
+          "input_requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Input Requirements"
+          },
+          "applicability_conditions": {
+            "type": "string",
+            "title": "Applicability Conditions"
+          },
+          "superseded_or_transition_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded Or Transition Note"
+          },
+          "engine_implementation_status": {
+            "type": "string",
+            "title": "Engine Implementation Status"
+          },
+          "source_note": {
+            "type": "string",
+            "title": "Source Note"
+          },
+          "verified_date": {
+            "type": "string",
+            "title": "Verified Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code_number",
+          "title",
+          "revision_label",
+          "status",
+          "verification_status",
+          "category",
+          "applicability_conditions",
+          "engine_implementation_status",
+          "source_note",
+          "verified_date"
+        ],
+        "title": "StandardEntry",
+        "description": "Metadata record for an Indian Standard in CivilAI's central registry."
+      },
+      "StandardStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "CONCURRENT_TRANSITION",
+          "WITHDRAWN",
+          "SUPERSEDED",
+          "DRAFT"
+        ],
+        "title": "StandardStatus",
+        "description": "BIS publication lifecycle status."
+      },
+      "StandardVerificationStatus": {
+        "type": "string",
+        "enum": [
+          "VERIFIED_EDITION_AND_CLAUSE",
+          "EDITION_VERIFIED_CLAUSE_PENDING",
+          "UNVERIFIED_REQUIRES_OFFICIAL_BIS_CHECK"
+        ],
+        "title": "StandardVerificationStatus",
+        "description": "Honest verification depth inside CivilAI."
+      },
+      "StandardsListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "registry_version": {
+            "type": "string",
+            "title": "Registry Version"
+          },
+          "verified_date": {
+            "type": "string",
+            "title": "Verified Date"
+          },
+          "copyright_notice": {
+            "type": "string",
+            "title": "Copyright Notice"
+          },
+          "standards": {
+            "items": {
+              "$ref": "#/components/schemas/StandardEntry"
+            },
+            "type": "array",
+            "title": "Standards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "registry_version",
+          "verified_date",
+          "copyright_notice",
+          "standards"
+        ],
+        "title": "StandardsListResponse"
+      },
+      "StandardsLookupResponse": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "module": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module"
+          },
+          "match_count": {
+            "type": "integer",
+            "title": "Match Count"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/StandardEntry"
+            },
+            "type": "array",
+            "title": "Matches"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "match_count",
+          "matches",
+          "disclaimer"
+        ],
+        "title": "StandardsLookupResponse"
       },
       "StructuralModelRequest": {
         "properties": {

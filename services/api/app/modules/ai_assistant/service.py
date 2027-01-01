@@ -138,6 +138,12 @@ _REVISION_INTENT = re.compile(
     r"\b(revision|revisions|lineage|history|version|versions|rev\b)\b",
     re.IGNORECASE,
 )
+_IS_STANDARD_INTENT = re.compile(
+    r"\b(is[\s:-]*(?:456|800|875|1893|13920|1786|10262|1200|6403|1904|1498|2911|1343|3370)|"
+    r"sp[\s:-]*7|nbcs|nbc\s*2016|bis\b|indian\s+standards?|seismic\s+zone|"
+    r"tau_c|x_u,max|mu,lim|m20|m25|m30|fe\s*415|fe\s*500|fe\s*550)\b",
+    re.IGNORECASE,
+)
 
 _UNAPPROVED_STATUSES = (
     ValidationStatus.ENGINEER_REVIEW_REQUIRED,
@@ -520,6 +526,44 @@ def answer_grounded_query(
     if _REVISION_INTENT.search(normalized):
         return _answer_revisions(db, project_id)
 
+    if _IS_STANDARD_INTENT.search(normalized):
+        from app.modules.standards.registry import search_standards
+
+        hits = search_standards(query=normalized)
+        if not hits:
+            for tok in re.findall(
+                r"\b(?:is|sp)[\s:-]*\d+\b|nbcs|nbc|seismic|shear|flexure|column|wind|dead|live|concrete|steel|soil|pile|footing|setback",
+                normalized,
+                re.IGNORECASE,
+            ):
+                for entry in search_standards(query=tok):
+                    if entry not in hits:
+                        hits.append(entry)
+        if hits:
+            lines = [f"Grounded BIS/IS Registry results ({len(hits)} match(es)):"]
+            for e in hits[:4]:
+                lines.append(
+                    f"- **{e.code_number}** ({e.revision_label}) — Status: `{e.status.value}`, "
+                    f"Verification: `{e.verification_status.value}`, Engine: `{e.engine_implementation_status}`"
+                )
+                if e.superseded_or_transition_note:
+                    lines.append(f"  Notice: {e.superseded_or_transition_note}")
+                for cl in e.clauses[:3]:
+                    lines.append(f"  - {cl.clause_ref}: {cl.formula_summary or cl.title}")
+            lines.append(
+                "Note: Preliminary registry lookup only — verify against official BIS documents "
+                "and consult a licensed civil/structural engineer before design decisions."
+            )
+            return AssistantQueryResponse(
+                mode="DETERMINISTIC_READ_ONLY",
+                answered=True,
+                refused=False,
+                refusal_reason=None,
+                answer="\n".join(lines),
+                citations=[],
+                external_llm_configured=False,
+            )
+
     return AssistantQueryResponse(
         mode="DETERMINISTIC_READ_ONLY",
         answered=False,
@@ -529,7 +573,8 @@ def answer_grounded_query(
             "This question falls outside the grounded database lookups supported in "
             "DETERMINISTIC_READ_ONLY mode (external_llm_configured=false). "
             "Supported queries include: unapproved/review calculation runs, stale calculation "
-            "runs, revision element summaries, and project revision history."
+            "runs, revision element summaries, project revision history, and Indian Standards "
+            "(IS/BIS) registry lookups."
         ),
         citations=[],
         external_llm_configured=False,
@@ -825,6 +870,21 @@ def interpret_requirement_local(
                 interpreter_source="LOCAL_DEMO_RULE_PARSER",
             ),
             {},
+        )
+
+    if _IS_STANDARD_INTENT.search(normalized) and not re.search(
+        r"\b(calculate|compute|check\s+beam|run\s+beam)\b", normalized, re.IGNORECASE
+    ):
+        return (
+            InterpretedRequirement(
+                intent="IS_STANDARD_LOOKUP",
+                domain="standards",
+                requested_action="Look up verified Indian Standard (IS/BIS) metadata, status, and clause references in CivilAI's registry.",
+                extracted_params=_to_extracted_map({"query": normalized}, {}),
+                target_tool="lookup_is_standard",
+                interpreter_source="LOCAL_DEMO_RULE_PARSER",
+            ),
+            {"query": normalized},
         )
 
     if _TRIBUTARY_INTENT.search(normalized):

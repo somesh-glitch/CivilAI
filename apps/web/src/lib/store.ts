@@ -4,6 +4,7 @@ import type { User } from "./types";
 export type AppRoute =
   | { view: "dashboard" }
   | { view: "create-project" }
+  | { view: "standards" }
   | { view: "project-detail"; projectId: string }
   | { view: "module"; moduleId: string };
 

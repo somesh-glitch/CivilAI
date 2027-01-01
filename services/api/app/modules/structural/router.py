@@ -21,6 +21,16 @@ from app.modules.structural.frame_solver import (
     build_demonstration_models,
     validate_structural_model,
 )
+from app.modules.structural.is_checks import (
+    Is456BeamCheckRequest,
+    Is456ColumnCheckRequest,
+    Is875LoadCombinationsRequest,
+    Is1893BaseShearRequest,
+    compute_is456_beam_lsm_check,
+    compute_is456_short_column_check,
+    compute_is875_load_combinations,
+    compute_is1893_base_shear,
+)
 from app.modules.structural.schemas import (
     Beam2DCheckRequest,
     DemonstrationModelResponse,
@@ -500,15 +510,177 @@ def run_tributary_load_check(
     return envelope
 
 
+@router.post("/is/beam-lsm", response_model=CalculationEnvelope)
+def run_is456_beam_lsm_check(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is456BeamCheckRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """Preliminary IS 456:2000 (Am. 1-6) singly reinforced rectangular RC beam LSM check."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    envelope = compute_is456_beam_lsm_check(
+        project_id=project_id,
+        revision_id=revision_id,
+        payload=payload,
+        executed_by=current_user.id,
+    )
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is456_beam_lsm_checked",
+    )
+    return envelope
+
+
+@router.post("/is/short-column", response_model=CalculationEnvelope)
+def run_is456_short_column_check(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is456ColumnCheckRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """Preliminary IS 456:2000 Cl. 39.3 / 25.4 short axially loaded RC column check."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    envelope = compute_is456_short_column_check(
+        project_id=project_id,
+        revision_id=revision_id,
+        payload=payload,
+        executed_by=current_user.id,
+    )
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is456_short_column_checked",
+    )
+    return envelope
+
+
+@router.post("/is/load-combinations", response_model=CalculationEnvelope)
+def run_is875_load_combinations(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is875LoadCombinationsRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """Generate IS 456:2000 Table 18 / IS 875 limit state load combinations from explicit inputs."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    try:
+        envelope = compute_is875_load_combinations(
+            project_id=project_id,
+            revision_id=revision_id,
+            payload=payload,
+            executed_by=current_user.id,
+        )
+    except UnitValidationError as exc:
+        raise CivilAIError(
+            status_code=400,
+            error_code="UNIT_VALIDATION_ERROR",
+            message=str(exc),
+            details={"module": "structural", "check": "is-load-combinations"},
+            recoverable=True,
+        ) from exc
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is_load_combinations_generated",
+    )
+    return envelope
+
+
+@router.post("/is/seismic-base-shear", response_model=CalculationEnvelope)
+def run_is1893_base_shear_check(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: Is1893BaseShearRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """Preliminary IS 1893 (Part 1):2016 equivalent static base shear check."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    linked_ids = _validate_linked_elements(
+        db, project_id=project_id, element_ids=payload.linked_element_ids
+    )
+    if linked_ids != payload.linked_element_ids:
+        payload = payload.model_copy(update={"linked_element_ids": linked_ids})
+    envelope = compute_is1893_base_shear(
+        project_id=project_id,
+        revision_id=revision_id,
+        payload=payload,
+        executed_by=current_user.id,
+    )
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.is1893_base_shear_checked",
+    )
+    return envelope
+
+
 @router.post("/code-design")
 def code_design_not_configured(project_id: str, revision_id: str) -> None:
-    """Honest stub: never invent code-compliant RC/steel/foundation design outputs."""
+    """Honest stub: full certified multi-standard code design (IS 800, IS 13920, ACI, Eurocode) is not configured."""
     raise CivilAIError(
         status_code=501,
         error_code="INTEGRATION_NOT_CONFIGURED",
         message=(
-            "Structural code capacity design (IS/ACI/Eurocode) is not configured. "
-            "Requires a licensed engineer-verified design module."
+            "Full automated code design (doubly reinforced/flanged/torsion RC, IS 13920 ductile detailing, "
+            "IS 800 steel, IS 6403 foundations, ACI/Eurocode) is not configured. Preliminary IS 456/875/1893 "
+            "checks are available under /structural/is/* and require qualified engineer review."
         ),
         details={
             "project_id": project_id,
