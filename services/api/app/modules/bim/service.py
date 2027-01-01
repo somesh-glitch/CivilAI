@@ -24,6 +24,7 @@ import ifcopenshell.api.unit
 import ifcopenshell.util.element
 import ifcopenshell.util.placement
 import ifcopenshell.util.unit
+import ifcopenshell.validate
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -210,6 +211,158 @@ def _attach_provenance_pset(
     ifcopenshell.api.pset.edit_pset(model, pset=pset, properties=props)
 
 
+def _grid_axis_letter(index: int) -> str:
+    """Convert 0-based index to Excel-style structural grid label (A, B, ..., Z, AA, AB...)."""
+    n = index
+    chars: list[str] = []
+    while True:
+        chars.append(chr(ord("A") + (n % 26)))
+        n = (n // 26) - 1
+        if n < 0:
+            break
+    return "".join(reversed(chars))
+
+
+def _create_structural_grid(
+    model: ifcopenshell.file,
+    *,
+    name: str,
+    model_context: Any,
+    ground_storey: Any,
+    x_coords: list[float],
+    y_coords: list[float],
+    concrete_grade_label: str | None,
+) -> tuple[Any, list[dict[str, Any]], list[dict[str, Any]]]:
+    """Create a schema-valid IFC4 IfcGrid with UAxes (X lines, A/B/C...) and VAxes (Y lines, 1/2/3...)."""
+    foot_context = ifcopenshell.api.context.add_context(
+        model,
+        context_type="Plan",
+        context_identifier="FootPrint",
+        target_view="PLAN_VIEW",
+        parent=model_context,
+    )
+    max_x = x_coords[-1]
+    max_y = y_coords[-1]
+
+    u_axes_entities: list[Any] = []
+    u_axes_meta: list[dict[str, Any]] = []
+    for i, x in enumerate(x_coords):
+        tag = _grid_axis_letter(i)
+        p1 = model.createIfcCartesianPoint((float(x), 0.0))
+        p2 = model.createIfcCartesianPoint((float(x), float(max_y)))
+        curve = model.createIfcPolyline([p1, p2])
+        axis = model.createIfcGridAxis(AxisTag=tag, AxisCurve=curve, SameSense=True)
+        u_axes_entities.append(axis)
+        u_axes_meta.append({"tag": tag, "coord_m": round(float(x), 6), "start": [round(float(x), 6), 0.0], "end": [round(float(x), 6), round(float(max_y), 6)]})
+
+    v_axes_entities: list[Any] = []
+    v_axes_meta: list[dict[str, Any]] = []
+    for j, y in enumerate(y_coords):
+        tag = str(j + 1)
+        p1 = model.createIfcCartesianPoint((0.0, float(y)))
+        p2 = model.createIfcCartesianPoint((float(max_x), float(y)))
+        curve = model.createIfcPolyline([p1, p2])
+        axis = model.createIfcGridAxis(AxisTag=tag, AxisCurve=curve, SameSense=True)
+        v_axes_entities.append(axis)
+        v_axes_meta.append({"tag": tag, "coord_m": round(float(y), 6), "start": [0.0, round(float(y), 6)], "end": [round(float(max_x), 6), round(float(y), 6)]})
+
+    grid = ifcopenshell.api.root.create_entity(
+        model,
+        ifc_class="IfcGrid",
+        name=f"{name} Structural Grid",
+    )
+    grid.UAxes = u_axes_entities
+    grid.VAxes = v_axes_entities
+    grid_rep = model.createIfcShapeRepresentation(
+        ContextOfItems=foot_context,
+        RepresentationIdentifier="FootPrint",
+        RepresentationType="GeometricCurveSet",
+        Items=[
+            model.createIfcGeometricCurveSet(
+                [ax.AxisCurve for ax in (*u_axes_entities, *v_axes_entities)]
+            )
+        ],
+    )
+    ifcopenshell.api.geometry.assign_representation(model, product=grid, representation=grid_rep)
+    ifcopenshell.api.geometry.edit_object_placement(
+        model, product=grid, matrix=_placement_matrix(0.0, 0.0, 0.0)
+    )
+    ifcopenshell.api.spatial.assign_container(
+        model, products=[grid], relating_structure=ground_storey
+    )
+    _attach_provenance_pset(model, grid, concrete_grade_label=concrete_grade_label)
+    return grid, u_axes_meta, v_axes_meta
+
+
+def _verify_exported_ifc_roundtrip(
+    ifc_bytes: bytes,
+    *,
+    expected_element_gids: dict[str, str],
+    expected_storey_count: int,
+    expected_u_axes: int,
+    expected_v_axes: int,
+) -> dict[str, Any]:
+    """Re-open exported IFC bytes, run schema validation, and confirm element types and IDs."""
+    with tempfile.NamedTemporaryFile(suffix=".ifc", delete=False) as tmp:
+        tmp.write(ifc_bytes)
+        tmp_path = Path(tmp.name)
+    try:
+        reopened = ifcopenshell.open(str(tmp_path))
+        logger = ifcopenshell.validate.json_logger()
+        ifcopenshell.validate.validate(reopened, logger)
+        issue_messages = [
+            str(stmt.get("message", stmt)) for stmt in (logger.statements or [])
+        ]
+
+        found_gids: dict[str, str] = {}
+        for cls_name in ("IfcColumn", "IfcBeam", "IfcSlab"):
+            for entity in reopened.by_type(cls_name):
+                gid = str(entity.GlobalId)
+                if gid in found_gids:
+                    raise ValueError(f"Duplicate GlobalId '{gid}' detected on re-import.")
+                found_gids[gid] = str(entity.is_a())
+
+        if found_gids != expected_element_gids:
+            missing = set(expected_element_gids) - set(found_gids)
+            extra = set(found_gids) - set(expected_element_gids)
+            raise ValueError(
+                f"Re-imported IFC element IDs/types mismatch: missing={len(missing)}, extra={len(extra)}."
+            )
+
+        storeys = reopened.by_type("IfcBuildingStorey")
+        if len(storeys) != expected_storey_count:
+            raise ValueError(
+                f"Re-imported IFC storey count mismatch: expected {expected_storey_count}, got {len(storeys)}."
+            )
+
+        grids = reopened.by_type("IfcGrid")
+        u_count = len(grids[0].UAxes or ()) if grids else 0
+        v_count = len(grids[0].VAxes or ()) if grids else 0
+        if not grids or u_count != expected_u_axes or v_count != expected_v_axes:
+            raise ValueError(
+                f"Re-imported IFC structural grid mismatch: grids={len(grids)}, "
+                f"UAxes={u_count} (expected {expected_u_axes}), VAxes={v_count} (expected {expected_v_axes})."
+            )
+
+        if issue_messages:
+            raise ValueError(
+                f"IFC4 schema validation reported {len(issue_messages)} issue(s): {issue_messages[:3]}"
+            )
+
+        return {
+            "reopened_and_parsed": True,
+            "schema_validation_issues": len(issue_messages),
+            "schema_validation_messages": issue_messages,
+            "verified_element_count": len(found_gids),
+            "verified_unique_global_ids": len(set(found_gids)),
+            "verified_storeys": len(storeys),
+            "verified_grid_u_axes": u_count,
+            "verified_grid_v_axes": v_count,
+        }
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
 def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes, dict[str, Any]]:
     """Generate a valid IFC4 commercial building RC grid/frame from explicit user dimensions.
 
@@ -253,10 +406,12 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
             model, name=req.concrete_grade_label, category="concrete"
         )
 
-    bay_x = req.footprint_width_m / req.bays_x
-    bay_y = req.footprint_length_m / req.bays_y
-    x_coords = [i * bay_x for i in range(req.bays_x + 1)]
-    y_coords = [j * bay_y for j in range(req.bays_y + 1)]
+    bays_x = req.resolved_bays_x
+    bays_y = req.resolved_bays_y
+    bay_x = req.resolved_grid_spacing_x_m
+    bay_y = req.resolved_grid_spacing_y_m
+    x_coords = [i * bay_x for i in range(bays_x + 1)]
+    y_coords = [j * bay_y for j in range(bays_y + 1)]
     col_height = req.storey_height_m - req.slab_thickness_m
     beam_z_offset = req.storey_height_m - req.slab_thickness_m - (req.beam_depth_m / 2.0)
     slab_z_offset = req.storey_height_m - req.slab_thickness_m
@@ -265,6 +420,8 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
     beam_count = 0
     slab_count = 0
     total_concrete_volume_m3 = 0.0
+    expected_element_gids: dict[str, str] = {}
+    ground_storey = None
 
     col_area = req.column_width_m * req.column_depth_m
     col_volume = col_area * col_height
@@ -283,6 +440,8 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
         ifcopenshell.api.geometry.edit_object_placement(
             model, product=storey, matrix=_placement_matrix(0.0, 0.0, elevation)
         )
+        if ground_storey is None:
+            ground_storey = storey
 
         # Columns at every grid intersection
         for i, x in enumerate(x_coords):
@@ -290,7 +449,7 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
                 col = ifcopenshell.api.root.create_entity(
                     model,
                     ifc_class="IfcColumn",
-                    name=f"C-L{level_num}-G{i + 1}{j + 1}",
+                    name=f"C-L{level_num}-{_grid_axis_letter(i)}{j + 1}",
                 )
                 ifcopenshell.api.spatial.assign_container(
                     model, products=[col], relating_structure=storey
@@ -322,17 +481,18 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
                         "NetVolume": round(col_volume, 6),
                     },
                 )
+                expected_element_gids[str(col.GlobalId)] = "IfcColumn"
                 column_count += 1
                 total_concrete_volume_m3 += col_volume
 
         # Beams along X
         beam_x_vol = beam_area * bay_x
         for j, y in enumerate(y_coords):
-            for i in range(req.bays_x):
+            for i in range(bays_x):
                 beam = ifcopenshell.api.root.create_entity(
                     model,
                     ifc_class="IfcBeam",
-                    name=f"BX-L{level_num}-Y{j + 1}-B{i + 1}",
+                    name=f"BX-L{level_num}-G{j + 1}-{_grid_axis_letter(i)}{_grid_axis_letter(i + 1)}",
                 )
                 ifcopenshell.api.spatial.assign_container(
                     model, products=[beam], relating_structure=storey
@@ -364,17 +524,18 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
                         "NetVolume": round(beam_x_vol, 6),
                     },
                 )
+                expected_element_gids[str(beam.GlobalId)] = "IfcBeam"
                 beam_count += 1
                 total_concrete_volume_m3 += beam_x_vol
 
         # Beams along Y
         beam_y_vol = beam_area * bay_y
         for i, x in enumerate(x_coords):
-            for j in range(req.bays_y):
+            for j in range(bays_y):
                 beam = ifcopenshell.api.root.create_entity(
                     model,
                     ifc_class="IfcBeam",
-                    name=f"BY-L{level_num}-X{i + 1}-B{j + 1}",
+                    name=f"BY-L{level_num}-{_grid_axis_letter(i)}-{j + 1}{j + 2}",
                 )
                 ifcopenshell.api.spatial.assign_container(
                     model, products=[beam], relating_structure=storey
@@ -406,6 +567,7 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
                         "NetVolume": round(beam_y_vol, 6),
                     },
                 )
+                expected_element_gids[str(beam.GlobalId)] = "IfcBeam"
                 beam_count += 1
                 total_concrete_volume_m3 += beam_y_vol
 
@@ -451,8 +613,21 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
                 "NetVolume": round(slab_volume, 6),
             },
         )
+        expected_element_gids[str(slab.GlobalId)] = "IfcSlab"
         slab_count += 1
         total_concrete_volume_m3 += slab_volume
+
+    # Genuine IFC4 structural grid (UAxes: A, B, C... along Y at X coordinates; VAxes: 1, 2, 3... along X at Y coordinates)
+    assert ground_storey is not None
+    grid_entity, u_axes_meta, v_axes_meta = _create_structural_grid(
+        model,
+        name=req.name,
+        model_context=model_context,
+        ground_storey=ground_storey,
+        x_coords=x_coords,
+        y_coords=y_coords,
+        concrete_grade_label=req.concrete_grade_label,
+    )
 
     with tempfile.NamedTemporaryFile(suffix=".ifc", delete=False) as tmp:
         tmp_path = Path(tmp.name)
@@ -462,6 +637,15 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
     finally:
         tmp_path.unlink(missing_ok=True)
 
+    # Re-open the exported IFC binary and verify schema validity, element types, GlobalIds, storeys, and grid
+    export_verification = _verify_exported_ifc_roundtrip(
+        ifc_bytes,
+        expected_element_gids=expected_element_gids,
+        expected_storey_count=req.storey_count,
+        expected_u_axes=len(u_axes_meta),
+        expected_v_axes=len(v_axes_meta),
+    )
+
     summary = {
         "ifc_schema": model.schema,
         "data_origin": PROVENANCE_TAG,
@@ -469,10 +653,15 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
         "name": req.name,
         "footprint_width_m": req.footprint_width_m,
         "footprint_length_m": req.footprint_length_m,
-        "bays_x": req.bays_x,
-        "bays_y": req.bays_y,
+        "grid_spacing_x_m": round(bay_x, 4),
+        "grid_spacing_y_m": round(bay_y, 4),
+        "bays_x": bays_x,
+        "bays_y": bays_y,
         "bay_spacing_x_m": round(bay_x, 4),
         "bay_spacing_y_m": round(bay_y, 4),
+        "grid_global_id": str(grid_entity.GlobalId),
+        "grid_u_axes": u_axes_meta,
+        "grid_v_axes": v_axes_meta,
         "storey_count": req.storey_count,
         "storey_height_m": req.storey_height_m,
         "total_height_m": round(req.storey_count * req.storey_height_m, 4),
@@ -485,6 +674,7 @@ def generate_concept_commercial_ifc4(req: ConceptBuildingRequest) -> tuple[bytes
         "concrete_grade_label": req.concrete_grade_label,
         "units": {"length_unit": "METRE", "area_unit": "SQUARE_METRE", "volume_unit": "CUBIC_METRE"},
         "parser_engine": f"ifcopenshell=={ifcopenshell.version}",
+        "export_verification": export_verification,
     }
     return ifc_bytes, summary
 
@@ -566,6 +756,38 @@ def _extract_extruded_rect_aabb(
     return None, None
 
 
+def _extract_grid_axes(axes: Any) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for axis in axes or []:
+        tag = str(axis.AxisTag) if getattr(axis, "AxisTag", None) else "?"
+        curve = getattr(axis, "AxisCurve", None)
+        points: list[list[float]] = []
+        if curve is not None and curve.is_a("IfcPolyline"):
+            for pt in curve.Points or []:
+                coords = list(pt.Coordinates)
+                points.append([round(float(c), 6) for c in coords[:2]])
+        entry: dict[str, Any] = {"tag": tag}
+        if len(points) >= 2:
+            entry["start"] = points[0]
+            entry["end"] = points[-1]
+        result.append(entry)
+    return result
+
+
+def _extract_grids(ifc_file: ifcopenshell.file) -> list[dict[str, Any]]:
+    grids: list[dict[str, Any]] = []
+    for grid in ifc_file.by_type("IfcGrid"):
+        grids.append(
+            {
+                "global_id": str(grid.GlobalId),
+                "name": str(grid.Name) if getattr(grid, "Name", None) else None,
+                "u_axes": _extract_grid_axes(getattr(grid, "UAxes", None)),
+                "v_axes": _extract_grid_axes(getattr(grid, "VAxes", None)),
+            }
+        )
+    return grids
+
+
 def _build_spatial_tree(
     ifc_file: ifcopenshell.file,
     storey_element_counts: Counter[str],
@@ -635,6 +857,7 @@ def _build_spatial_tree(
             "name": str(project.Name) if project.Name else None,
         },
         "sites": sites_payload,
+        "grids": _extract_grids(ifc_file),
     }
 
 

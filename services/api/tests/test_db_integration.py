@@ -167,11 +167,12 @@ def test_auth_project_revision_lifecycle_and_rbac() -> None:
     assert counts["engineering_calculations"] == 0
     assert counts["building_elements"] == 0
 
-    # Module status endpoint honestly classifies WORKING / PROTOTYPE / UNAVAILABLE / PLANNED
+    # Module status endpoint honestly classifies using the valid readiness taxonomy
     r_mod = client.get("/api/v1/modules/status")
     assert r_mod.status_code == 200
     readiness_set = {m["readiness"] for m in r_mod.json()["modules"]}
-    assert {"WORKING", "PROTOTYPE", "UNAVAILABLE", "PLANNED"}.issubset(readiness_set)
+    assert readiness_set.issubset({"WORKING", "PROTOTYPE", "UNAVAILABLE", "PLANNED"})
+    assert {"WORKING", "PROTOTYPE", "UNAVAILABLE"}.issubset(readiness_set)
 
     # Diff Rev 1 vs Rev 2 succeeds
     r_diff = client.get(f"/api/v1/projects/{pid}/revisions/{rev1_id}/diff/{rev2['id']}", headers=owner_hdr)

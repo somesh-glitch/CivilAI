@@ -21,42 +21,74 @@ describe("BimWorkspace", () => {
 });
 
 describe("ConceptGeneratorForm", () => {
-  it("shows PARAMETRIC_GENERATOR_UNVERIFIED notice and enforces required explicit fields", async () => {
+  it("shows PARAMETRIC_GENERATOR_UNVERIFIED disclaimer and identifies missing required fields", async () => {
     const onSubmit = vi.fn();
     render(<ConceptGeneratorForm onSubmit={onSubmit} />);
 
     expect(screen.getByText("PARAMETRIC_GENERATOR_UNVERIFIED")).toBeInTheDocument();
+    expect(screen.getByText(/not an approved structural design/i)).toBeInTheDocument();
 
     // Ensure numeric fields start blank (no hidden defaults).
-    expect(screen.getByLabelText(/footprint width x/i)).toHaveValue(null);
-    expect(screen.getByLabelText(/storey count/i)).toHaveValue(null);
+    expect(screen.getByLabelText(/building width x/i)).toHaveValue(null);
+    expect(screen.getByLabelText(/grid spacing x/i)).toHaveValue(null);
+    expect(screen.getByLabelText(/number of floors/i)).toHaveValue(null);
 
     fireEvent.click(screen.getByRole("button", { name: /generate conceptual ifc4/i }));
 
     await waitFor(() => {
+      expect(screen.getByText(/missing required inputs:/i)).toBeInTheDocument();
       expect(screen.getByText(/building name is required/i)).toBeInTheDocument();
-      expect(screen.getByText(/footprint width \(m\) is required/i)).toBeInTheDocument();
+      expect(screen.getByText(/grid spacing x \(m\) is required/i)).toBeInTheDocument();
       expect(screen.getByText(/slab thickness \(m\) is required/i)).toBeInTheDocument();
     });
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("submits explicit user inputs without inventing hidden defaults", async () => {
+  it("rejects zero/negative dimensions and inconsistent grid spacing", async () => {
+    const onSubmit = vi.fn();
+    render(<ConceptGeneratorForm onSubmit={onSubmit} />);
+
+    fireEvent.change(screen.getByLabelText(/building name/i), { target: { value: "Bad Grid Tower" } });
+    fireEvent.change(screen.getByLabelText(/building width x/i), { target: { value: "18" } });
+    fireEvent.change(screen.getByLabelText(/building length y/i), { target: { value: "12" } });
+    fireEvent.change(screen.getByLabelText(/grid spacing x/i), { target: { value: "5" } });
+    fireEvent.change(screen.getByLabelText(/grid spacing y/i), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText(/number of floors/i), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText(/floor-to-floor height/i), { target: { value: "3.5" } });
+    fireEvent.change(screen.getByLabelText(/column width/i), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText(/column depth/i), { target: { value: "0.45" } });
+    fireEvent.change(screen.getByLabelText(/beam width/i), { target: { value: "0.3" } });
+    fireEvent.change(screen.getByLabelText(/beam depth/i), { target: { value: "0.55" } });
+    fireEvent.change(screen.getByLabelText(/slab thickness/i), { target: { value: "0.2" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /generate conceptual ifc4/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/must be an exact whole multiple/i)).toBeInTheDocument();
+      expect(screen.getByText(/column width \(m\) must be greater than 0/i)).toBeInTheDocument();
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("submits explicit user inputs with grid spacing without inventing hidden defaults", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<ConceptGeneratorForm onSubmit={onSubmit} />);
 
     fireEvent.change(screen.getByLabelText(/building name/i), { target: { value: "Tower A" } });
-    fireEvent.change(screen.getByLabelText(/footprint width x/i), { target: { value: "18" } });
-    fireEvent.change(screen.getByLabelText(/footprint length y/i), { target: { value: "12" } });
-    fireEvent.change(screen.getByLabelText(/bays along x/i), { target: { value: "3" } });
-    fireEvent.change(screen.getByLabelText(/bays along y/i), { target: { value: "2" } });
-    fireEvent.change(screen.getByLabelText(/storey count/i), { target: { value: "4" } });
-    fireEvent.change(screen.getByLabelText(/storey height/i), { target: { value: "3.5" } });
+    fireEvent.change(screen.getByLabelText(/building width x/i), { target: { value: "18" } });
+    fireEvent.change(screen.getByLabelText(/building length y/i), { target: { value: "12" } });
+    fireEvent.change(screen.getByLabelText(/grid spacing x/i), { target: { value: "6" } });
+    fireEvent.change(screen.getByLabelText(/grid spacing y/i), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText(/number of floors/i), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText(/floor-to-floor height/i), { target: { value: "3.5" } });
     fireEvent.change(screen.getByLabelText(/column width/i), { target: { value: "0.45" } });
     fireEvent.change(screen.getByLabelText(/column depth/i), { target: { value: "0.45" } });
     fireEvent.change(screen.getByLabelText(/beam width/i), { target: { value: "0.3" } });
     fireEvent.change(screen.getByLabelText(/beam depth/i), { target: { value: "0.55" } });
     fireEvent.change(screen.getByLabelText(/slab thickness/i), { target: { value: "0.2" } });
+
+    expect(screen.getByText(/3 bays \(4 grid lines along x\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 bays \(4 grid lines along y\)/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /generate conceptual ifc4/i }));
 
@@ -67,8 +99,10 @@ describe("ConceptGeneratorForm", () => {
       name: "Tower A",
       footprint_width_m: 18,
       footprint_length_m: 12,
+      grid_spacing_x_m: 6,
+      grid_spacing_y_m: 4,
       bays_x: 3,
-      bays_y: 2,
+      bays_y: 3,
       storey_count: 4,
       storey_height_m: 3.5,
       column_width_m: 0.45,

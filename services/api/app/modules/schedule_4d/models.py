@@ -36,8 +36,11 @@ class ScheduleVersion(Base):
     project_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("projects.id"), nullable=False, index=True)
     revision_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("project_revisions.id"), nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     calendar_type: Mapped[str] = mapped_column(Text, nullable=False, default="WORKING_DAYS_MON_FRI")
+    is_demo_data: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    approval_status: Mapped[str] = mapped_column(Text, nullable=False, default="UNAPPROVED_DRAFT")
     solver_engine: Mapped[str | None] = mapped_column(Text, nullable=True)
     calc_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("calc_runs.id"), nullable=True)
     validation_status: Mapped[ValidationStatus] = mapped_column(
@@ -48,7 +51,12 @@ class ScheduleVersion(Base):
 
 class ScheduleTask(Base):
     __tablename__ = "schedule_tasks"
-    __table_args__ = (CheckConstraint("duration_days >= 0", name="ck_task_duration_nonneg"),)
+    __table_args__ = (
+        CheckConstraint(
+            "duration_days IS NULL OR duration_days >= 0",
+            name="ck_task_duration_nonneg",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=new_uuid7)
     schedule_version_id: Mapped[uuid.UUID] = mapped_column(
@@ -56,7 +64,12 @@ class ScheduleTask(Base):
     )
     wbs_code: Mapped[str] = mapped_column(Text, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    duration_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_milestone: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    duration_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    manual_start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    manual_finish_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    data_origin: Mapped[str] = mapped_column(Text, nullable=False, default="USER_MANUAL_INPUT")
     resource_demand_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     early_start_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     early_finish_day: Mapped[int | None] = mapped_column(Integer, nullable=True)

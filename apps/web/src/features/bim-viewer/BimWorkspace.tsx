@@ -3,6 +3,8 @@ import type { ChangeEvent } from "react";
 import {
   AlertTriangle,
   Box,
+  CheckCircle2,
+  Download,
   FileUp,
   Hammer,
   Loader2,
@@ -21,6 +23,8 @@ import type {
   BimModelMetadata,
   BimWorkspaceProps,
   ConceptBuildingInput,
+  IfcExportVerification,
+  IfcGridMetadata,
 } from "./types";
 
 type ActiveTab = "viewer" | "elements" | "upload" | "generate";
@@ -44,6 +48,9 @@ export function BimWorkspace({
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [exportVerification, setExportVerification] = useState<IfcExportVerification | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
@@ -99,6 +106,11 @@ export function BimWorkspace({
     if (model?.data_origin === "PARAMETRIC_GENERATOR_UNVERIFIED") return true;
     return elements.some((el) => el.data_origin === "PARAMETRIC_GENERATOR_UNVERIFIED");
   }, [model, elements]);
+
+  const parsedGrids = useMemo<IfcGridMetadata[]>(() => {
+    const raw = model?.spatial_tree_json?.grids;
+    return Array.isArray(raw) ? (raw as IfcGridMetadata[]) : [];
+  }, [model]);
 
   const categories = useMemo(
     () => Array.from(new Set(elements.map((el) => el.category))).sort(),
@@ -163,8 +175,12 @@ export function BimWorkspace({
     if (!revisionId) return;
     setGenerating(true);
     setGenerateError(null);
+    setExportVerification(null);
     try {
-      await bimApi.generateConcept(projectId, revisionId, payload, token);
+      const result = await bimApi.generateConcept(projectId, revisionId, payload, token);
+      if (result.export_verification) {
+        setExportVerification(result.export_verification);
+      }
       await loadWorkspace();
       onModelUpdated?.();
       setActiveTab("viewer");
@@ -172,6 +188,31 @@ export function BimWorkspace({
       setGenerateError(err instanceof Error ? err.message : "Failed to generate conceptual IFC4 model.");
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function handleExportIfc() {
+    if (!revisionId || !model) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const buffer = ifcBuffer ?? (await bimApi.getArtifact(projectId, revisionId, token));
+      if (!buffer || buffer.byteLength === 0) {
+        throw new Error("Exported IFC artifact is empty.");
+      }
+      const blob = new Blob([buffer], { type: "application/x-step" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = model.original_filename || `civilai_${model.ifc_schema.toLowerCase()}.ifc`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Failed to export IFC artifact.");
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -198,8 +239,33 @@ export function BimWorkspace({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <span>
             <strong>PARAMETRIC_GENERATOR_UNVERIFIED:</strong> This revision contains procedurally generated conceptual
-            building geometry. Do not use for construction or code compliance without licensed engineer review.
+            building geometry — NOT an approved structural design. Member sizes are NOT verified as safe or
+            code-compliant.
           </span>
+        </div>
+      )}
+
+      {exportVerification && exportVerification.reopened_and_parsed && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-3.5 py-2.5 text-xs text-emerald-200"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <span>
+            <strong>IFC4 Export Verified:</strong> Re-opened and parsed with IfcOpenShell ·{" "}
+            {exportVerification.verified_element_count} unique elements · {exportVerification.verified_storeys} storeys ·
+            Grid {exportVerification.verified_grid_u_axes}×{exportVerification.verified_grid_v_axes} ·{" "}
+            {exportVerification.schema_validation_issues} schema validation issues.
+          </span>
+        </div>
+      )}
+
+      {exportError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-xs text-rose-200"
+        >
+          IFC Export Error: {exportError}
         </div>
       )}
 
@@ -266,6 +332,17 @@ export function BimWorkspace({
           ) : (
             <span>No model parsed yet</span>
           )}
+          {model && (
+            <button
+              type="button"
+              onClick={() => void handleExportIfc()}
+              disabled={exporting}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-950/50 px-2.5 py-1 text-xs font-medium text-emerald-200 hover:bg-emerald-900/60 disabled:opacity-60"
+            >
+              {exporting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+              Export IFC
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void loadWorkspace()}
@@ -292,6 +369,8 @@ export function BimWorkspace({
                   ifcBuffer={ifcBuffer}
                   selectedGlobalId={selectedGlobalId}
                   onSelectGlobalId={setSelectedGlobalId}
+                  elements={elements}
+                  grids={parsedGrids}
                 />
               )}
             </div>

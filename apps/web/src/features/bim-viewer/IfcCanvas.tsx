@@ -2,9 +2,10 @@ import { Component, useEffect, useMemo, useRef, useState } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
-import { Grid, OrbitControls } from "@react-three/drei";
+import { Grid, Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { AlertTriangle, Box, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, Box, Eye, EyeOff, Layers, Loader2, RefreshCw, RotateCcw } from "lucide-react";
+import type { BimElement, IfcGridMetadata } from "./types";
 
 const DEFAULT_WASM_PATH = "/wasm/";
 
@@ -37,6 +38,8 @@ export interface IfcCanvasProps {
   ifcBuffer: ArrayBuffer | null;
   selectedGlobalId: string | null;
   onSelectGlobalId?: (globalId: string | null) => void;
+  elements?: BimElement[];
+  grids?: IfcGridMetadata[];
   wasmPath?: string;
 }
 
@@ -88,10 +91,14 @@ class CanvasErrorBoundary extends Component<{ children: ReactNode }, ErrorBounda
   }
 }
 
-function resolveColor(ifcClass: string, r: number, g: number, b: number, a: number, hasColor: boolean): {
-  color: string;
-  opacity: number;
-} {
+function resolveColor(
+  ifcClass: string,
+  r: number,
+  g: number,
+  b: number,
+  a: number,
+  hasColor: boolean,
+): { color: string; opacity: number } {
   const mapped = CATEGORY_COLORS[ifcClass.toUpperCase()];
   if (mapped) {
     return { color: mapped, opacity: ifcClass.toUpperCase() === "IFCWINDOW" ? 0.5 : 1 };
@@ -101,6 +108,11 @@ function resolveColor(ifcClass: string, r: number, g: number, b: number, a: numb
     return { color: `#${col.getHexString()}`, opacity: Math.min(1, Math.max(0.25, a)) };
   }
   return { color: "#94a3b8", opacity: 1 };
+}
+
+function friendlyClassLabel(ifcClass: string): string {
+  const clean = ifcClass.replace(/^Ifc/i, "");
+  return clean || ifcClass;
 }
 
 function buildBufferGeometry(
@@ -141,7 +153,13 @@ function buildBufferGeometry(
   return geometry;
 }
 
-function CameraAutoFit({ meshes }: { meshes: ExtractedMesh[] }) {
+function CameraAutoFit({
+  meshes,
+  resetCounter,
+}: {
+  meshes: ExtractedMesh[];
+  resetCounter: number;
+}) {
   const { camera } = useThree();
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
 
@@ -154,7 +172,6 @@ function CameraAutoFit({ meshes }: { meshes: ExtractedMesh[] }) {
       }
     }
     if (box.isEmpty()) return null;
-    // Account for the [-PI/2, 0, 0] rotation applied to the IFC group (Z-up -> Y-up).
     const rot = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
     box.applyMatrix4(rot);
     const center = new THREE.Vector3();
@@ -177,18 +194,89 @@ function CameraAutoFit({ meshes }: { meshes: ExtractedMesh[] }) {
       controlsRef.current.target.copy(center);
       controlsRef.current.update();
     }
-  }, [bounds, camera]);
+  }, [bounds, camera, resetCounter]);
 
-  return <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} />;
+  return <OrbitControls ref={controlsRef} makeDefault enableDamping dampingFactor={0.08} enablePan enableRotate enableZoom />;
+}
+
+function StructuralGridLines({
+  grids,
+  coordMatrix,
+}: {
+  grids: IfcGridMetadata[];
+  coordMatrix: number[] | null;
+}) {
+  const segments = useMemo(() => {
+    const out: Array<{ key: string; points: [number, number, number][]; color: string }> = [];
+    for (const grid of grids) {
+      for (const axis of grid.u_axes ?? []) {
+        if (axis.start && axis.end) {
+          out.push({
+            key: `u-${grid.global_id}-${axis.tag}`,
+            points: [
+              [axis.start[0], axis.start[1], 0.02],
+              [axis.end[0], axis.end[1], 0.02],
+            ],
+            color: "#38bdf8",
+          });
+        }
+      }
+      for (const axis of grid.v_axes ?? []) {
+        if (axis.start && axis.end) {
+          out.push({
+            key: `v-${grid.global_id}-${axis.tag}`,
+            points: [
+              [axis.start[0], axis.start[1], 0.02],
+              [axis.end[0], axis.end[1], 0.02],
+            ],
+            color: "#fbbf24",
+          });
+        }
+      }
+    }
+    return out;
+  }, [grids]);
+
+  const mat = useMemo(() => {
+    if (!coordMatrix || coordMatrix.length !== 16) return null;
+    const m = new THREE.Matrix4();
+    m.fromArray(coordMatrix);
+    return m;
+  }, [coordMatrix]);
+
+  if (segments.length === 0) return null;
+  return (
+    <group matrixAutoUpdate={!mat} matrix={mat ?? undefined}>
+      {segments.map((seg) => (
+        <Line key={seg.key} points={seg.points} color={seg.color} lineWidth={1.5} dashed dashSize={0.5} gapSize={0.25} />
+      ))}
+    </group>
+  );
 }
 
 interface IfcSceneProps {
-  meshes: ExtractedMesh[];
+  allMeshes: ExtractedMesh[];
+  visibleMeshes: ExtractedMesh[];
   selectedGlobalId: string | null;
   onSelectGlobalId?: (globalId: string | null) => void;
+  grids: IfcGridMetadata[];
+  coordMatrix: number[] | null;
+  showStructuralGrid: boolean;
+  translucentSlabs: boolean;
+  resetCounter: number;
 }
 
-function IfcScene({ meshes, selectedGlobalId, onSelectGlobalId }: IfcSceneProps) {
+function IfcScene({
+  allMeshes,
+  visibleMeshes,
+  selectedGlobalId,
+  onSelectGlobalId,
+  grids,
+  coordMatrix,
+  showStructuralGrid,
+  translucentSlabs,
+  resetCounter,
+}: IfcSceneProps) {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -219,16 +307,16 @@ function IfcScene({ meshes, selectedGlobalId, onSelectGlobalId }: IfcSceneProps)
         fadeDistance={140}
         infiniteGrid
       />
-      <group
-        rotation={[-Math.PI / 2, 0, 0]}
-        onPointerMissed={() => onSelectGlobalId?.(null)}
-      >
-        {meshes.map((mesh) => {
+      <group rotation={[-Math.PI / 2, 0, 0]} onPointerMissed={() => onSelectGlobalId?.(null)}>
+        {showStructuralGrid && <StructuralGridLines grids={grids} coordMatrix={coordMatrix} />}
+        {visibleMeshes.map((mesh) => {
           const isSelected = Boolean(selectedGlobalId && mesh.globalId === selectedGlobalId);
           const isHovered = hoveredKey === mesh.key;
+          const isSlab = mesh.ifcClass.toUpperCase() === "IFCSLAB";
           const color = isSelected ? "#38bdf8" : isHovered ? "#7dd3fc" : mesh.color;
           const emissive = isSelected ? "#0284c7" : isHovered ? "#0c4a6e" : "#000000";
           const emissiveIntensity = isSelected ? 0.55 : isHovered ? 0.25 : 0;
+          const effectiveOpacity = isSlab && translucentSlabs && !isSelected ? 0.35 : mesh.opacity;
 
           return (
             <mesh
@@ -250,15 +338,16 @@ function IfcScene({ meshes, selectedGlobalId, onSelectGlobalId }: IfcSceneProps)
                 emissiveIntensity={emissiveIntensity}
                 roughness={isSelected ? 0.35 : 0.68}
                 metalness={0.08}
-                transparent={mesh.opacity < 1}
-                opacity={mesh.opacity}
+                transparent={effectiveOpacity < 1}
+                opacity={effectiveOpacity}
+                depthWrite={effectiveOpacity >= 0.99}
                 side={THREE.DoubleSide}
               />
             </mesh>
           );
         })}
       </group>
-      <CameraAutoFit meshes={meshes} />
+      <CameraAutoFit meshes={allMeshes} resetCounter={resetCounter} />
     </>
   );
 }
@@ -267,12 +356,84 @@ export function IfcCanvas({
   ifcBuffer,
   selectedGlobalId,
   onSelectGlobalId,
+  elements = [],
+  grids = [],
   wasmPath = DEFAULT_WASM_PATH,
 }: IfcCanvasProps) {
   const [meshes, setMeshes] = useState<ExtractedMesh[]>([]);
+  const [coordMatrix, setCoordMatrix] = useState<number[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [resetCounter, setResetCounter] = useState(0);
+
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [hiddenClasses, setHiddenClasses] = useState<Set<string>>(() => new Set());
+  const [hiddenStoreys, setHiddenStoreys] = useState<Set<string>>(() => new Set());
+  const [showStructuralGrid, setShowStructuralGrid] = useState(true);
+  const [translucentSlabs, setTranslucentSlabs] = useState(false);
+
+  const gidToStorey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const el of elements) {
+      if (el.ifc_global_id && el.storey_name) {
+        map.set(el.ifc_global_id, el.storey_name);
+      }
+    }
+    return map;
+  }, [elements]);
+
+  const availableClasses = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const mesh of meshes) {
+      const key = mesh.ifcClass.toUpperCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [meshes]);
+
+  const availableStoreys = useMemo(() => {
+    const set = new Set<string>();
+    for (const mesh of meshes) {
+      const storey = mesh.globalId ? gidToStorey.get(mesh.globalId) : undefined;
+      if (storey) set.add(storey);
+    }
+    return Array.from(set).sort();
+  }, [meshes, gidToStorey]);
+
+  const visibleMeshes = useMemo(() => {
+    return meshes.filter((mesh) => {
+      if (hiddenClasses.has(mesh.ifcClass.toUpperCase())) return false;
+      const storey = mesh.globalId ? gidToStorey.get(mesh.globalId) : undefined;
+      if (storey && hiddenStoreys.has(storey)) return false;
+      return true;
+    });
+  }, [meshes, hiddenClasses, hiddenStoreys, gidToStorey]);
+
+  const toggleClass = (classKey: string) => {
+    setHiddenClasses((prev) => {
+      const next = new Set(prev);
+      if (next.has(classKey)) next.delete(classKey);
+      else next.add(classKey);
+      return next;
+    });
+  };
+
+  const toggleStorey = (storey: string) => {
+    setHiddenStoreys((prev) => {
+      const next = new Set(prev);
+      if (next.has(storey)) next.delete(storey);
+      else next.add(storey);
+      return next;
+    });
+  };
+
+  const showAll = () => {
+    setHiddenClasses(new Set());
+    setHiddenStoreys(new Set());
+    setShowStructuralGrid(true);
+    setTranslucentSlabs(false);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -301,6 +462,15 @@ export function IfcCanvas({
 
         const data = new Uint8Array(buffer);
         modelID = api.OpenModel(data, { COORDINATE_TO_ORIGIN: true });
+        let capturedCoord: number[] | null = null;
+        try {
+          const cm = api.GetCoordinationMatrix(modelID);
+          if (Array.isArray(cm) && cm.length === 16) {
+            capturedCoord = cm;
+          }
+        } catch {
+          capturedCoord = null;
+        }
 
         const extracted: ExtractedMesh[] = [];
         const lineCache = new Map<number, { globalId: string | null; ifcClass: string }>();
@@ -335,7 +505,7 @@ export function IfcCanvas({
             const size = flatMesh.geometries.size();
             for (let i = 0; i < size; i += 1) {
               const placed = flatMesh.geometries.get(i);
-              if (placed.geomType !== 0) continue; // Render triangle meshes only.
+              if (placed.geomType !== 0) continue;
               const geom = api!.GetGeometry(modelID as number, placed.geometryExpressID);
               try {
                 const verts = api!.GetVertexArray(geom.GetVertexData(), geom.GetVertexDataSize());
@@ -362,11 +532,15 @@ export function IfcCanvas({
                   opacity,
                 });
               } finally {
-                geom.delete();
+                if (typeof (geom as { delete?: () => void }).delete === "function") {
+                  (geom as { delete: () => void }).delete();
+                }
               }
             }
           } finally {
-            flatMesh.delete();
+            if (typeof (flatMesh as { delete?: () => void }).delete === "function") {
+              (flatMesh as { delete: () => void }).delete();
+            }
           }
         });
 
@@ -375,6 +549,7 @@ export function IfcCanvas({
           return;
         }
 
+        setCoordMatrix(capturedCoord);
         setMeshes(extracted);
       } catch (err) {
         createdGeometries.forEach((g) => g.dispose());
@@ -454,12 +629,140 @@ export function IfcCanvas({
           }}
         >
           <IfcScene
-            meshes={meshes}
+            allMeshes={meshes}
+            visibleMeshes={visibleMeshes}
             selectedGlobalId={selectedGlobalId}
             onSelectGlobalId={onSelectGlobalId}
+            grids={grids}
+            coordMatrix={coordMatrix}
+            showStructuralGrid={showStructuralGrid}
+            translucentSlabs={translucentSlabs}
+            resetCounter={resetCounter}
           />
         </Canvas>
       </CanvasErrorBoundary>
+
+      {/* Top-right Visibility Controls toolbar */}
+      <div className="absolute right-3 top-3 flex flex-col items-end gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setResetCounter((c) => c + 1)}
+            title="Reset Camera View"
+            aria-label="Reset camera view"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700/90 bg-slate-950/85 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 hover:bg-slate-900"
+          >
+            <RotateCcw className="h-3 w-3" /> Reset View
+          </button>
+          <button
+            type="button"
+            onClick={() => setControlsOpen((o) => !o)}
+            aria-expanded={controlsOpen}
+            aria-label="Toggle visibility controls"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
+              controlsOpen
+                ? "border-sky-500/70 bg-sky-950/85 text-sky-200"
+                : "border-slate-700/90 bg-slate-950/85 text-slate-200 hover:bg-slate-900"
+            }`}
+          >
+            <Layers className="h-3 w-3" /> Visibility
+          </button>
+        </div>
+
+        {controlsOpen && (
+          <div
+            role="region"
+            aria-label="Visibility controls"
+            className="w-56 space-y-3 rounded-xl border border-slate-700/90 bg-slate-950/95 p-3 text-[11px] text-slate-200 shadow-xl backdrop-blur-sm"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-semibold uppercase tracking-wider text-slate-400">Categories</span>
+              <button
+                type="button"
+                onClick={showAll}
+                className="text-[10px] font-medium text-sky-400 hover:text-sky-300"
+              >
+                Show All
+              </button>
+            </div>
+            <div className="space-y-1">
+              {availableClasses.map(([classKey, count]) => {
+                const hidden = hiddenClasses.has(classKey);
+                return (
+                  <button
+                    key={classKey}
+                    type="button"
+                    onClick={() => toggleClass(classKey)}
+                    className={`flex w-full items-center justify-between rounded-md border px-2 py-1 text-left transition ${
+                      hidden
+                        ? "border-slate-800 bg-slate-900/40 text-slate-500"
+                        : "border-slate-700/70 bg-slate-900/80 text-slate-200 hover:bg-slate-800"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      {hidden ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3 text-sky-400" />}
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: CATEGORY_COLORS[classKey] ?? "#94a3b8", opacity: hidden ? 0.35 : 1 }}
+                      />
+                      {friendlyClassLabel(classKey)}
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-400">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {availableStoreys.length > 0 && (
+              <div className="space-y-1 border-t border-slate-800 pt-2">
+                <span className="block font-semibold uppercase tracking-wider text-slate-400">Storeys</span>
+                <div className="flex flex-wrap gap-1">
+                  {availableStoreys.map((storey) => {
+                    const hidden = hiddenStoreys.has(storey);
+                    return (
+                      <button
+                        key={storey}
+                        type="button"
+                        onClick={() => toggleStorey(storey)}
+                        className={`rounded border px-2 py-0.5 text-[10px] font-medium transition ${
+                          hidden
+                            ? "border-slate-800 bg-slate-900/30 text-slate-500 line-through"
+                            : "border-sky-500/40 bg-sky-950/50 text-sky-200 hover:bg-sky-900/60"
+                        }`}
+                      >
+                        {storey}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5 border-t border-slate-800 pt-2">
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-slate-300">
+                <span>See-through Slabs</span>
+                <input
+                  type="checkbox"
+                  checked={translucentSlabs}
+                  onChange={(e) => setTranslucentSlabs(e.target.checked)}
+                  className="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500"
+                />
+              </label>
+              {grids.length > 0 && (
+                <label className="flex cursor-pointer items-center justify-between gap-2 text-slate-300">
+                  <span>Structural Grid (IfcGrid)</span>
+                  <input
+                    type="checkbox"
+                    checked={showStructuralGrid}
+                    onChange={(e) => setShowStructuralGrid(e.target.checked)}
+                    className="rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500"
+                  />
+                </label>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
 
       {loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/80 backdrop-blur-xs">
@@ -486,7 +789,9 @@ export function IfcCanvas({
         <span className="inline-flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-slate-400" /> Slab
         </span>
-        <span className="text-slate-500">· {meshes.length} meshes</span>
+        <span className="text-slate-500">
+          · {visibleMeshes.length}/{meshes.length} meshes · Drag: rotate · Scroll: zoom · Right-drag: pan
+        </span>
       </div>
     </div>
   );

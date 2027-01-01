@@ -20,8 +20,10 @@ from app.modules.bim.schemas import (
     BimModelResponse,
     BimUploadResponse,
     ConceptBuildingRequest,
+    IfcExportVerification,
 )
 from app.modules.bim.service import generate_concept_commercial_ifc4, parse_and_persist_ifc
+from app.modules.coordination.service import analyze_and_record_revision_impact
 from app.modules.projects.models import (
     Artifact,
     Element,
@@ -180,6 +182,20 @@ async def upload_ifc_model(
             "sync_summary": sync_summary.model_dump(),
         },
     )
+    if revision.parent_revision_id is not None:
+        corr_raw = getattr(request.state, "correlation_id", None)
+        try:
+            corr_uuid = uuid.UUID(str(corr_raw)) if corr_raw else None
+        except ValueError:
+            corr_uuid = None
+        analyze_and_record_revision_impact(
+            db,
+            project_id=project_id,
+            new_revision_id=revision_id,
+            previous_revision_id=revision.parent_revision_id,
+            actor=current_user,
+            correlation_id=corr_uuid,
+        )
     db.commit()
     db.refresh(bim_model)
     db.refresh(artifact)
@@ -220,8 +236,22 @@ def generate_concept_bim_model(
     )
     revision = _get_revision_in_project(db, project_id=project_id, revision_id=revision_id)
 
-    ifc_bytes, summary = generate_concept_commercial_ifc4(payload)
+    try:
+        ifc_bytes, summary = generate_concept_commercial_ifc4(payload)
+    except Exception as exc:
+        raise CivilAIError(
+            status_code=500,
+            error_code="BIM_EXPORT_FAILED",
+            message=f"Failed to generate or verify exported IFC4 file: {exc}",
+        ) from exc
+
     filename = _slug_filename(payload.name, suffix=".ifc")
+    export_verification_raw = summary.get("export_verification")
+    export_verification = (
+        IfcExportVerification(**export_verification_raw)
+        if isinstance(export_verification_raw, dict)
+        else None
+    )
 
     bim_model, artifact, sync_summary, parsed = parse_and_persist_ifc(
         db,
@@ -249,10 +279,26 @@ def generate_concept_bim_model(
             "sha256": artifact.sha256,
             "data_origin": DataOrigin.PARAMETRIC_GENERATOR_UNVERIFIED.value,
             "element_count": bim_model.element_count,
+            "grid_global_id": summary.get("grid_global_id"),
             "inputs": payload.model_dump(),
             "sync_summary": sync_summary.model_dump(),
+            "export_verification": export_verification.model_dump() if export_verification else None,
         },
     )
+    if revision.parent_revision_id is not None:
+        corr_raw = getattr(request.state, "correlation_id", None)
+        try:
+            corr_uuid = uuid.UUID(str(corr_raw)) if corr_raw else None
+        except ValueError:
+            corr_uuid = None
+        analyze_and_record_revision_impact(
+            db,
+            project_id=project_id,
+            new_revision_id=revision_id,
+            previous_revision_id=revision.parent_revision_id,
+            actor=current_user,
+            correlation_id=corr_uuid,
+        )
     db.commit()
     db.refresh(bim_model)
     db.refresh(artifact)
@@ -273,6 +319,7 @@ def generate_concept_bim_model(
         validation_status=ValidationStatus.NOT_RUN,
         summary=summary,
         sync_summary=sync_summary,
+        export_verification=export_verification,
         warnings=parsed["warnings"],
     )
 

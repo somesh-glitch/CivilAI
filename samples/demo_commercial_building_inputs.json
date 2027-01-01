@@ -1,0 +1,17 @@
+{
+  "_notice": "SYNTHETIC DEMONSTRATION DATA — NOT FOR REAL-WORLD DESIGN OR CONSTRUCTION",
+  "is_synthetic_demo": true,
+  "name": "DEMO Commercial Frame (Unverified)",
+  "footprint_width_m": 18.0,
+  "footprint_length_m": 12.0,
+  "grid_spacing_x_m": 6.0,
+  "grid_spacing_y_m": 4.0,
+  "storey_count": 3,
+  "storey_height_m": 3.5,
+  "column_width_m": 0.4,
+  "column_depth_m": 0.4,
+  "beam_width_m": 0.3,
+  "beam_depth_m": 0.5,
+  "slab_thickness_m": 0.2,
+  "concrete_grade_label": "M30"
+}

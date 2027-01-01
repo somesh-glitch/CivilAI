@@ -1,0 +1,29 @@
+{
+  "_notice": "SYNTHETIC DEMONSTRATION 2D PORTAL FRAME — NOT A VERIFIED OR CODE-CHECKED DESIGN",
+  "is_synthetic_demo": true,
+  "model_name": "DEMO 2D Single-Bay Portal Frame",
+  "materials": [
+    { "id": "M1", "name": "DEMO Elastic Material", "e_value": 30000.0, "e_unit": "MPa" }
+  ],
+  "sections": [
+    { "id": "COL", "name": "DEMO Column 400x400", "area_value": 0.16, "area_unit": "m^2", "inertia_value": 0.00213333, "inertia_unit": "m^4" },
+    { "id": "BM", "name": "DEMO Beam 300x500", "area_value": 0.15, "area_unit": "m^2", "inertia_value": 0.003125, "inertia_unit": "m^4" }
+  ],
+  "nodes": [
+    { "id": "N1", "x_value": 0.0, "y_value": 0.0, "coord_unit": "m", "restraint_ux": true, "restraint_uy": true, "restraint_rz": true },
+    { "id": "N2", "x_value": 0.0, "y_value": 4.0, "coord_unit": "m" },
+    { "id": "N3", "x_value": 6.0, "y_value": 4.0, "coord_unit": "m" },
+    { "id": "N4", "x_value": 6.0, "y_value": 0.0, "coord_unit": "m", "restraint_ux": true, "restraint_uy": true, "restraint_rz": true }
+  ],
+  "members": [
+    { "id": "C1", "start_node_id": "N1", "end_node_id": "N2", "material_id": "M1", "section_id": "COL" },
+    { "id": "B1", "start_node_id": "N2", "end_node_id": "N3", "material_id": "M1", "section_id": "BM" },
+    { "id": "C2", "start_node_id": "N4", "end_node_id": "N3", "material_id": "M1", "section_id": "COL" }
+  ],
+  "nodal_loads": [
+    { "id": "HL1", "node_id": "N2", "fx_value": 20.0, "fy_value": 0.0, "mz_value": 0.0, "force_unit": "kN", "moment_unit": "kN*m" }
+  ],
+  "member_uniform_loads": [
+    { "id": "UL1", "member_id": "B1", "wy_value": -15.0, "load_unit": "kN/m" }
+  ]
+}

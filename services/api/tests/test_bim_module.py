@@ -1,4 +1,4 @@
-"""Unit tests for the BIM module: IFC4 concept generator, parser, hashing, and router contract."""
+"""Unit tests for the BIM module: parametric grid validation, IfcGrid, IFC4 export/re-import, and router contract."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from app.modules.bim.schemas import ConceptBuildingRequest
 from app.modules.bim.service import (
     PROVENANCE_PSET_NAME,
     PROVENANCE_TAG,
+    _verify_exported_ifc_roundtrip,
     generate_concept_commercial_ifc4,
     parse_ifc_bytes,
 )
@@ -26,8 +27,8 @@ def _sample_request(**overrides) -> ConceptBuildingRequest:
         "name": "Apex Commercial Tower",
         "footprint_width_m": 18.0,
         "footprint_length_m": 12.0,
-        "bays_x": 3,
-        "bays_y": 2,
+        "grid_spacing_x_m": 6.0,
+        "grid_spacing_y_m": 4.0,
         "storey_count": 3,
         "storey_height_m": 3.6,
         "column_width_m": 0.45,
@@ -46,40 +47,77 @@ def test_concept_request_rejects_missing_and_invalid_dimensions() -> None:
     with pytest.raises(ValidationError):
         ConceptBuildingRequest(name="Missing Params")  # type: ignore[call-arg]
 
+    # Missing grid definition
+    with pytest.raises(ValidationError, match="grid input"):
+        _sample_request(grid_spacing_x_m=None, bays_x=None)
+
     # Non-positive dimensions
     with pytest.raises(ValidationError):
         _sample_request(footprint_width_m=0.0)
     with pytest.raises(ValidationError):
-        _sample_request(bays_x=0)
+        _sample_request(grid_spacing_x_m=-2.0)
     with pytest.raises(ValidationError):
         _sample_request(storey_count=0)
     with pytest.raises(ValidationError):
         _sample_request(slab_thickness_m=-0.1)
 
-    # Beam + slab exceeding storey height
+    # Inconsistent grid spacing (non-multiple of building dimension)
+    with pytest.raises(ValidationError, match="inconsistent"):
+        _sample_request(footprint_width_m=18.0, grid_spacing_x_m=5.0)
+    with pytest.raises(ValidationError, match="cannot exceed"):
+        _sample_request(footprint_length_m=12.0, grid_spacing_y_m=15.0)
+    with pytest.raises(ValidationError, match="Inconsistent X-direction grid inputs"):
+        _sample_request(footprint_width_m=18.0, grid_spacing_x_m=6.0, bays_x=4)
+
+    # Member dimensions exceeding spacing or storey height
+    with pytest.raises(ValidationError, match="column_width_m"):
+        _sample_request(column_width_m=6.5)
+    with pytest.raises(ValidationError, match="beam_width_m"):
+        _sample_request(beam_width_m=4.5)
     with pytest.raises(ValidationError):
         _sample_request(storey_height_m=0.6, slab_thickness_m=0.2, beam_depth_m=0.5)
 
 
-def test_generate_concept_commercial_ifc4_structure_geometry_units_and_provenance() -> None:
+def test_concept_request_supports_legacy_bays_x_y_input() -> None:
+    req = _sample_request(grid_spacing_x_m=None, grid_spacing_y_m=None, bays_x=3, bays_y=2)
+    assert req.resolved_bays_x == 3
+    assert req.resolved_bays_y == 2
+    assert req.resolved_grid_spacing_x_m == pytest.approx(6.0)
+    assert req.resolved_grid_spacing_y_m == pytest.approx(6.0)
+
+
+def test_generate_concept_commercial_ifc4_structure_grid_geometry_units_and_provenance() -> None:
     req = _sample_request()
     ifc_bytes, summary = generate_concept_commercial_ifc4(req)
 
-    expected_cols = req.storey_count * (req.bays_x + 1) * (req.bays_y + 1)  # 3 * 4 * 3 = 36
-    expected_beams = req.storey_count * (
-        req.bays_x * (req.bays_y + 1) + (req.bays_x + 1) * req.bays_y
-    )  # 3 * (9 + 8) = 51
-    expected_slabs = req.storey_count  # 3
-    expected_total = expected_cols + expected_beams + expected_slabs  # 90
+    # 18 / 6 = 3 bays X, 12 / 4 = 3 bays Y
+    expected_cols = 3 * 4 * 4  # 48
+    expected_beams = 3 * (3 * 4 + 4 * 3)  # 72
+    expected_slabs = 3  # 3
+    expected_total = expected_cols + expected_beams + expected_slabs  # 123
 
     assert summary["ifc_schema"] == "IFC4"
     assert summary["data_origin"] == PROVENANCE_TAG
     assert summary["validation_status"] == "NOT_RUN"
+    assert summary["bays_x"] == 3
+    assert summary["bays_y"] == 3
+    assert summary["grid_spacing_x_m"] == 6.0
+    assert summary["grid_spacing_y_m"] == 4.0
     assert summary["column_count"] == expected_cols
     assert summary["beam_count"] == expected_beams
     assert summary["slab_count"] == expected_slabs
     assert summary["element_count"] == expected_total
     assert summary["units"]["length_unit"] == "METRE"
+    assert summary["export_verification"] == {
+        "reopened_and_parsed": True,
+        "schema_validation_issues": 0,
+        "schema_validation_messages": [],
+        "verified_element_count": expected_total,
+        "verified_unique_global_ids": expected_total,
+        "verified_storeys": 3,
+        "verified_grid_u_axes": 4,
+        "verified_grid_v_axes": 4,
+    }
 
     with tempfile.NamedTemporaryFile(suffix=".ifc", delete=False) as tmp:
         tmp.write(ifc_bytes)
@@ -94,6 +132,10 @@ def test_generate_concept_commercial_ifc4_structure_geometry_units_and_provenanc
     assert len(ifc_file.by_type("IfcSite")) == 1
     assert len(ifc_file.by_type("IfcBuilding")) == 1
     assert len(ifc_file.by_type("IfcBuildingStorey")) == req.storey_count
+    assert len(ifc_file.by_type("IfcGrid")) == 1
+    grid = ifc_file.by_type("IfcGrid")[0]
+    assert [a.AxisTag for a in grid.UAxes] == ["A", "B", "C", "D"]
+    assert [a.AxisTag for a in grid.VAxes] == ["1", "2", "3", "4"]
     assert len(ifc_file.by_type("IfcColumn")) == expected_cols
     assert len(ifc_file.by_type("IfcBeam")) == expected_beams
     assert len(ifc_file.by_type("IfcSlab")) == expected_slabs
@@ -129,8 +171,15 @@ def test_generate_concept_commercial_ifc4_structure_geometry_units_and_provenanc
             assert qtos[qto_name]["GrossVolume"] > 0
 
 
-def test_parse_ifc_bytes_roundtrip_deterministic_hash_and_modification_detection() -> None:
-    req = _sample_request(bays_x=2, bays_y=1, storey_count=2, concrete_grade_label=None)
+def test_parse_ifc_bytes_roundtrip_deterministic_hash_grid_and_modification_detection() -> None:
+    req = _sample_request(
+        footprint_width_m=12.0,
+        footprint_length_m=6.0,
+        grid_spacing_x_m=6.0,
+        grid_spacing_y_m=6.0,
+        storey_count=2,
+        concrete_grade_label=None,
+    )
     ifc_bytes, summary = generate_concept_commercial_ifc4(req)
 
     parsed_a = parse_ifc_bytes(ifc_bytes)
@@ -149,6 +198,10 @@ def test_parse_ifc_bytes_roundtrip_deterministic_hash_and_modification_detection
     assert len(parsed_a["spatial_tree"]["sites"]) == 1
     assert len(parsed_a["spatial_tree"]["sites"][0]["buildings"]) == 1
     assert len(parsed_a["spatial_tree"]["sites"][0]["buildings"][0]["storeys"]) == 2
+    assert len(parsed_a["spatial_tree"]["grids"]) == 1
+    parsed_grid = parsed_a["spatial_tree"]["grids"][0]
+    assert [a["tag"] for a in parsed_grid["u_axes"]] == ["A", "B", "C"]
+    assert [a["tag"] for a in parsed_grid["v_axes"]] == ["1", "2"]
     assert parsed_a["warnings"] == []
 
     # Verify GlobalId preservation, analytic AABBs, and deterministic properties_hash
@@ -187,6 +240,25 @@ def test_parse_ifc_bytes_roundtrip_deterministic_hash_and_modification_detection
         gid for gid, orig in by_gid_a.items() if orig["properties_hash"] != by_gid_mod[gid]["properties_hash"]
     ]
     assert changed_gids == [target_gid]
+
+
+def test_export_roundtrip_reports_mismatch_error() -> None:
+    req = _sample_request(
+        footprint_width_m=12.0,
+        footprint_length_m=6.0,
+        grid_spacing_x_m=6.0,
+        grid_spacing_y_m=6.0,
+        storey_count=1,
+    )
+    ifc_bytes, _ = generate_concept_commercial_ifc4(req)
+    with pytest.raises(ValueError, match="mismatch"):
+        _verify_exported_ifc_roundtrip(
+            ifc_bytes,
+            expected_element_gids={"FAKE_GLOBAL_ID": "IfcColumn"},
+            expected_storey_count=1,
+            expected_u_axes=3,
+            expected_v_axes=2,
+        )
 
 
 def test_parse_ifc_bytes_rejects_empty_and_corrupt_input() -> None:

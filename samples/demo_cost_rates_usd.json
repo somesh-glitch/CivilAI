@@ -1,0 +1,35 @@
+{
+  "_notice": "SYNTHETIC DEMONSTRATION RATES ONLY — NOT MARKET PRICING OR A CONTRACTOR QUOTATION",
+  "is_synthetic_demo": true,
+  "name": "DEMO Sample Rate Catalog (USD)",
+  "currency": "USD",
+  "source_reference": "SYNTHETIC DEMONSTRATION DATA — replace with verified local rates before real use",
+  "effective_date": "2027-01-01",
+  "notes": "Intentionally partial catalog to demonstrate explicit UNPRICED item warnings.",
+  "items": [
+    {
+      "cost_code": "DEMO-COL-VOL",
+      "description": "DEMO Concrete column volume (synthetic sample)",
+      "category": "COLUMN",
+      "metric_name": "volume",
+      "unit": "m^3",
+      "unit_rate": 150.0
+    },
+    {
+      "cost_code": "DEMO-BEAM-VOL",
+      "description": "DEMO Concrete beam volume (synthetic sample)",
+      "category": "BEAM",
+      "metric_name": "volume",
+      "unit": "m^3",
+      "unit_rate": 165.0
+    },
+    {
+      "cost_code": "DEMO-SLAB-VOL",
+      "description": "DEMO Concrete slab volume (synthetic sample)",
+      "category": "SLAB",
+      "metric_name": "volume",
+      "unit": "m^3",
+      "unit_rate": 140.0
+    }
+  ]
+}

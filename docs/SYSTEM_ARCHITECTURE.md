@@ -38,8 +38,8 @@ flowchart TB
 *(Proposed layout — directories will be created only during implementation stages, not in this first architecture task.)*
 
 ```text
-d:\CivilAI\
-├── docs/                          # Architecture, PRD, contracts, policies (this phase)
+CivilAI/
+├── docs/                          # Architecture, PRD, contracts, policies, guides
 ├── apps/
 │   └── web/                       # React + TypeScript + Vite + Tailwind + R3F + web-ifc
 │       ├── src/
@@ -145,7 +145,7 @@ flowchart LR
 1. **No Cross-Module Direct Table Writes:** Each module owns its SQLAlchemy models and repository methods. Cross-module mutations occur only through public service interfaces (e.g., `validation.record_approval(...)`, `coordination.mark_downstream_stale(...)`).
 2. **Contract-First API:** FastAPI generates `openapi.json`; the frontend consumes generated TypeScript types from `packages/contracts/`. Hand-duplicated interfaces are prohibited.
 3. **Mandatory Units Layer:** Physical calculations **must** use `Pint` quantities inside `services/api/app/shared/units.py`, converting to explicit SI base units internally (`m`, `m^2`, `m^3`, `kN`, `kPa`, `MPa`, `kg`, `s`) and storing explicit unit strings in JSON outputs.
-4. **Honest Storage of Binary Artifacts:** Files are written outside the database (local disk directory configurable via `CIVILAI_STORAGE_ROOT`, defaulting to a subfolder inside `d:\CivilAI\data\` gitignored) with metadata + `sha256` in PostgreSQL. Filenames on disk are `{artifact_id}.{ext}`, preventing path traversal.
+4. **Honest Storage of Binary Artifacts:** Files are written outside the database (local disk directory configurable via `CIVILAI_STORAGE_ROOT`, defaulting to `./data/artifacts` relative to the repository root, gitignored) with metadata + `sha256` in PostgreSQL. Filenames on disk are `{artifact_id}.{ext}`, preventing path traversal.
 5. **Dual-Runtime Strategy for Incompatible Engineering Packages:**
    - Primary API environment: **Python 3.12** (recommended standardized runtime across backend + OpenSeesPy) OR **Python 3.13** for core API while isolating `OpenSeesPy` into a dedicated **Python 3.12** worker subprocess/service.
    - Verified compatibility facts (from live inspection on 2026-12-31):

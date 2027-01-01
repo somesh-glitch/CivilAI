@@ -69,7 +69,7 @@ describe("CivilAI Application Foundation", () => {
               python_version: "3.13.7",
               dependencies: {
                 database: { status: "CONNECTED", postgres_version: "16.16", postgis: "ENABLED", postgis_version: "3.4.2" },
-                storage: { root: "d:/CivilAI/data/artifacts", exists: true, writable: true },
+                storage: { root: "./data/artifacts", exists: true, writable: true },
                 opensees_worker: { status: "NOT_CONFIGURED", note: "" },
                 photogrammetry_worker: { status: "NOT_CONFIGURED", note: "" },
                 llm_provider: { status: "NOT_CONFIGURED", note: "" },

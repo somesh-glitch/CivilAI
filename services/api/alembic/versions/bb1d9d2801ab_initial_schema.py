@@ -7,9 +7,9 @@ Create Date: 2026-12-31 18:23:03.593531
 
 from collections.abc import Sequence
 
-from alembic import op
 import geoalchemy2
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = 'bb1d9d2801ab'
@@ -611,3 +611,16 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_users_email'), table_name='users')
     op.drop_table('users')
     # ### end Alembic commands ###
+
+    for enum_name in (
+        "qto_source",
+        "issue_status",
+        "issue_severity",
+        "element_change_type",
+        "validation_status",
+        "revision_status",
+        "module_name",
+        "data_origin",
+        "user_role",
+    ):
+        op.execute(f"DROP TYPE IF EXISTS {enum_name};")

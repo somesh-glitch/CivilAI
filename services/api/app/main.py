@@ -15,12 +15,15 @@ from app.core.db import probe_database
 from app.core.errors import CivilAIError, register_exception_handlers
 from app.core.ids import new_uuid7
 from app.core.logging import configure_logging
+from app.modules.ai_assistant.providers import get_capabilities_response, resolve_provider_status
 from app.modules.ai_assistant.router import router as ai_assistant_router
 from app.modules.auth.router import router as auth_router
 from app.modules.bim.router import router as bim_router
+from app.modules.coordination.router import router as coordination_router
 from app.modules.gis.router import router as gis_router
 from app.modules.projects.router import router as projects_router
 from app.modules.qto_cost.router import router as qto_cost_router
+from app.modules.reporting.router import router as reporting_router
 from app.modules.schedule_4d.router import router as schedule_4d_router
 from app.modules.structural.router import router as structural_router
 from app.modules.validation.router import router as validation_router
@@ -44,17 +47,27 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[
+        "Content-Disposition",
+        "X-Correlation-ID",
+        "X-Content-SHA256",
+        "X-Report-Type",
+        "X-Is-Synthetic-Demo",
+        "X-Contains-Unapproved-Safety-Critical",
+    ],
 )
 
 register_exception_handlers(app)
 app.include_router(auth_router)
 app.include_router(projects_router)
 app.include_router(bim_router)
+app.include_router(coordination_router)
 app.include_router(validation_router)
 app.include_router(gis_router)
 app.include_router(structural_router)
 app.include_router(qto_cost_router)
 app.include_router(schedule_4d_router)
+app.include_router(reporting_router)
 app.include_router(ai_assistant_router)
 
 
@@ -112,20 +125,40 @@ def module_status() -> dict[str, Any]:
             {
                 "id": "gis",
                 "name": "GIS & Site Intelligence",
-                "readiness": "PROTOTYPE",
+                "readiness": "WORKING" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 3",
-                "summary": "PostGIS 3.4.2, GeoPandas, Shapely, and PyProj verified; parcel upload & setback routes next.",
-                "real_capabilities": ["PostGIS 3.4.2 live", "PyProj CRS transform verified", "Shapely geometry verified"],
-                "planned_integrations": ["Live cadastral/hazard/soil APIs"],
+                "summary": "Site boundary & GeoJSON import (GeoPandas + GDAL/pyogrio), PyProj CRS inspection & transformation, Shapely validation, PostGIS storage, and interactive map workspace.",
+                "real_capabilities": [
+                    "GeoJSON, GPKG, zipped Shapefile, KML, FlatGeobuf import",
+                    "Strict PyProj CRS identification & transformation",
+                    "Shapely geometry validation & 2D setback check",
+                    "PostGIS 3.4.2 dual WGS84/projected storage",
+                    "Actual vs SYNTHETIC_DEMO origin tracking",
+                ],
+                "planned_integrations": [
+                    "Terrain/DEM analysis (requires Rasterio + DEM dataset)",
+                    "Flood/drainage hydraulic modelling",
+                    "Geotechnical suitability & borehole datasets",
+                    "Live cadastral/seismic hazard APIs",
+                ],
             },
             {
                 "id": "structural",
                 "name": "Structural Analysis & Design",
-                "readiness": "UNAVAILABLE",
-                "stage": "Stage 6 / 8",
-                "summary": "No structural outputs produced yet. OpenSeesPy requires isolated Python 3.12 worker on Windows.",
-                "real_capabilities": ["Pint unit enforcement", "NumPy/SciPy installed", "Honest HTTP 501 stub"],
-                "planned_integrations": ["Python 3.12 OpenSeesPy FEA worker", "Code checks (IS/ACI/Eurocode)"],
+                "readiness": "PROTOTYPE" if db_ok else "UNAVAILABLE",
+                "stage": "Stage 6",
+                "summary": "5-stage workflow: model prep, Pint input validation, NumPy/SciPy 2D Euler-Bernoulli DSM frame solver, stored calculation reports, and engineer approval gate. OpenSeesPy and code design checks remain unavailable.",
+                "real_capabilities": [
+                    "NumPy + SciPy 2D plane frame & beam DSM solver",
+                    "Strict Pint unit, completeness & matrix stability validation",
+                    "Equilibrium checks & closed-form benchmark cross-checks",
+                    "Stored calculation runs & HTML/Markdown/JSON reports",
+                    "ENGINEER-only approval gate with SHA-256 inputs hash",
+                ],
+                "planned_integrations": [
+                    "Python 3.12 OpenSeesPy 3D FEA worker",
+                    "Code capacity design checks (IS/ACI/AISC/Eurocode)",
+                ],
             },
             {
                 "id": "photogrammetry",
@@ -139,37 +172,76 @@ def module_status() -> dict[str, Any]:
             {
                 "id": "qto_cost",
                 "name": "Quantity Take-Off & Cost Estimation",
-                "readiness": "PLANNED",
+                "readiness": "WORKING" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 4",
-                "summary": "Database schema migrated (`qto_lines`, `cost_catalog_items`, `cost_estimates`). Engine pending Stage 4.",
-                "real_capabilities": ["Schema live", "Pandas/OpenPyXL verified"],
-                "planned_integrations": ["Licensed market cost rate feeds"],
+                "summary": "IfcOpenShell QTO extraction (deduplicated, provenance-tracked), versioned user-supplied rate database, exact Decimal/Pint cost estimation, and indicative BOQ reports (JSON/CSV/XLSX/PDF).",
+                "real_capabilities": [
+                    "IfcOpenShell geometry & Qto pset extraction",
+                    "Duplicate element counting prevention (DB + engine)",
+                    "Versioned user-supplied rate database (never invented)",
+                    "Pint unit conversions & exact Decimal arithmetic",
+                    "Indicative BOQ report export (JSON, CSV, XLSX, PDF)",
+                ],
+                "planned_integrations": ["Licensed market cost rate feeds", "Rebar detailing takeoff"],
             },
             {
                 "id": "schedule_4d",
                 "name": "Construction Scheduling & 4D BIM",
-                "readiness": "PLANNED",
+                "readiness": "PROTOTYPE" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 5",
-                "summary": "Database schema migrated (`schedule_tasks`, `schedule_dependencies`). CPM/OR-Tools engine pending Stage 5.",
-                "real_capabilities": ["Schema live", "NetworkX + OR-Tools CP-SAT verified"],
-                "planned_integrations": ["P6/MS Project import/export"],
+                "summary": "NetworkX CPM engine, OR-Tools CP-SAT resource leveling, Pandas schedule validation & exports, interactive SVG Gantt chart, 4D IFC element mapping, and explicitly labeled demonstration commercial-building sequence (UNAPPROVED_DRAFT). Direct Primavera P6 integration is NOT supported or tested.",
+                "real_capabilities": [
+                    "Activities, descriptions, milestones, durations, manual & CPM dates",
+                    "NetworkX FS dependency graph, cycle path detection & forward/backward CPM",
+                    "OR-Tools CP-SAT cumulative resource-constrained leveling",
+                    "Pandas schedule validation (missing durations, cycles, invalid dates, unlinked tasks)",
+                    "Interactive Gantt chart with critical path, float, FS arrows & 4D date scrubber",
+                    "IFC element-to-activity 4D mapping (real revision elements only)",
+                    "Exportable schedules (XLSX, CSV, JSON, P6-mapping CSV, untested P6 XML draft)",
+                ],
+                "planned_integrations": [
+                    "Verified Oracle Primavera P6 XER/XML import & export (requires P6 test environment)",
+                    "SS/FF/SF dependency types, lead times & holiday calendars",
+                ],
             },
             {
                 "id": "ai_assistant",
                 "name": "AI Engineering Assistant",
-                "readiness": "PROTOTYPE",
+                "readiness": "WORKING" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 7",
-                "summary": "Read-only capability contract active. External LLM disabled; cannot invent inputs or approve runs.",
-                "real_capabilities": ["Capabilities endpoint", "Strict refusal policy"],
-                "planned_integrations": ["LLM provider + code-clause RAG"],
+                "summary": (
+                    "Controlled chat interface with project-aware context, structured requirement "
+                    "interpretation, real deterministic tool calling, and configurable Gemini API. "
+                    + (
+                        "Gemini API connected."
+                        if resolve_provider_status(settings).live_ai_connected
+                        else "Running in clearly labelled LOCAL DEMONSTRATION MODE (no live AI credentials configured)."
+                    )
+                ),
+                "real_capabilities": [
+                    "Project-aware chat interface (/assistant/chat)",
+                    "Structured requirement & missing-input interpretation",
+                    "Real tool calling: project info, BIM IFC4, QTO, 2D beam, tributary loads, calc status",
+                    "Provenance cards (units, engine, assumptions, review/approval status)",
+                    "Strict refusal guardrails (cannot invent inputs or approve runs)",
+                    "Configurable Gemini API + honest LOCAL DEMONSTRATION MODE",
+                ],
+                "planned_integrations": ["Code-clause RAG", "Multi-provider adapters (OpenAI/Anthropic)"],
             },
             {
                 "id": "coordination",
                 "name": "Cross-Module Coordination",
-                "readiness": "PLANNED",
+                "readiness": "WORKING" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 7",
-                "summary": "Database schema migrated (`issues`, `issue_elements`). Staleness propagation engine pending Stage 7.",
-                "real_capabilities": ["Schema live"],
+                "summary": "Revision lineage, persistent element IDs, element change history, cross-module traceability links, change impact propagation (never silently recalculating or approving), notifications, and issues/RFIs.",
+                "real_capabilities": [
+                    "Persistent UUIDv7 project_id & element_id across revisions",
+                    "Element-level change history (geometry vs property diffs)",
+                    "Automatic downstream impact detection (QTO, Cost, Structural, Schedule 4D)",
+                    "Marks affected outputs STALE_SUPERSEDED / REVIEW_REQUIRED / ORPHANED_4D_LINK",
+                    "Element traceability dossier across all linked modules",
+                    "Change impact notifications & Issues/RFIs",
+                ],
                 "planned_integrations": ["Mesh clash detection & BCF export"],
             },
             {
@@ -184,10 +256,21 @@ def module_status() -> dict[str, Any]:
             {
                 "id": "reporting",
                 "name": "Reporting & Document Export",
-                "readiness": "PLANNED",
+                "readiness": "WORKING" if db_ok else "UNAVAILABLE",
                 "stage": "Stage 7",
-                "summary": "Database schema migrated (`reports`, `artifacts`). ReportLab PDF/XLSX exporter pending Stage 7.",
-                "real_capabilities": ["Schema live", "ReportLab + OpenPyXL verified"],
+                "summary": (
+                    "Generates and persists immutable downloadable reports across all 10 CivilAI "
+                    "domains (PDF via ReportLab, XLSX via OpenPyXL, CSV, JSON, HTML) with SHA-256 "
+                    "checksums, mandatory project/revision/source/unit/gap metadata, synthetic demo "
+                    "watermarks, and strict ApprovalRecord verification."
+                ),
+                "real_capabilities": [
+                    "10 report types (overview, BIM, inventory, QTO, cost, structural, GIS, schedule, revisions, approvals)",
+                    "Multi-format export: PDF (ReportLab), XLSX (OpenPyXL), CSV, JSON, HTML",
+                    "Immutable artifact storage with SHA-256 verification headers",
+                    "Per-page DEMONSTRATION DATA watermarks & unapproved safety-critical banners",
+                    "Strict authorized ENGINEER ApprovalRecord check (never trusts bare status)",
+                ],
                 "planned_integrations": ["Signed PDF/A archival bundles"],
             },
         ]
@@ -232,13 +315,8 @@ def health() -> dict[str, Any]:
 
 @app.get("/api/v1/assistant/capabilities", tags=["ai_assistant"])
 def assistant_capabilities() -> dict[str, Any]:
-    """Report honest AI assistant mode."""
-    return {
-        "mode": "DETERMINISTIC_READ_ONLY",
-        "external_llm_configured": bool(settings.civilai_llm_enabled and settings.civilai_llm_provider),
-        "can_approve_engineering": False,
-        "can_invent_inputs": False,
-    }
+    """Report honest AI assistant provider mode and safety capabilities."""
+    return get_capabilities_response(settings).model_dump()
 
 
 @app.post("/api/v1/projects/{project_id}/revisions/{revision_id}/structural/opensees/analyze", tags=["structural"])

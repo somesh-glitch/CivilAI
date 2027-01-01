@@ -2,7 +2,14 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Clock, FolderOpen, ShieldAlert } from "lucide-react";
 import { ReadinessBadge } from "../components/ReadinessBadge";
+import { AiAssistantWorkspace } from "../features/ai-assistant-workspace";
 import { BimWorkspace } from "../features/bim-viewer";
+import { CoordinationWorkspace } from "../features/coordination-workspace";
+import { GisWorkspace } from "../features/gis-workspace";
+import { QtoCostWorkspace } from "../features/qto-cost-workspace";
+import { ReportingWorkspace } from "../features/reporting-workspace";
+import { Schedule4dWorkspace } from "../features/schedule-4d-workspace";
+import { StructuralWorkspace } from "../features/structural-workspace";
 import { api, ApiError } from "../lib/api";
 import { useAppStore } from "../lib/store";
 import type { ModuleStatusInfo } from "../lib/types";
@@ -12,15 +19,25 @@ interface ModuleWorkspacePageProps {
 }
 
 export function ModuleWorkspacePage({ module }: ModuleWorkspacePageProps) {
-  const { token, activeProjectId, setActiveProjectId, notify, navigate } = useAppStore();
+  const { token, user, activeProjectId, setActiveProjectId, notify, navigate } = useAppStore();
   const queryClient = useQueryClient();
   const [probeMsg, setProbeMsg] = useState<string | null>(null);
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
 
+  const isInteractiveWorkspace =
+    module?.id === "bim" ||
+    module?.id === "gis" ||
+    module?.id === "structural" ||
+    module?.id === "qto_cost" ||
+    module?.id === "schedule_4d" ||
+    module?.id === "ai_assistant" ||
+    module?.id === "coordination" ||
+    module?.id === "reporting";
+
   const projectsQ = useQuery({
     queryKey: ["projects"],
     queryFn: () => api.listProjects(token!),
-    enabled: Boolean(token && module?.id === "bim"),
+    enabled: Boolean(token && isInteractiveWorkspace),
   });
 
   const resolvedProjectId = activeProjectId ?? projectsQ.data?.[0]?.id ?? null;
@@ -28,7 +45,7 @@ export function ModuleWorkspacePage({ module }: ModuleWorkspacePageProps) {
   const revisionsQ = useQuery({
     queryKey: ["project-revisions", resolvedProjectId],
     queryFn: () => api.listRevisions(token!, resolvedProjectId!),
-    enabled: Boolean(token && module?.id === "bim" && resolvedProjectId),
+    enabled: Boolean(token && isInteractiveWorkspace && resolvedProjectId),
   });
 
   const resolvedRevisionId =
@@ -78,7 +95,7 @@ export function ModuleWorkspacePage({ module }: ModuleWorkspacePageProps) {
         </div>
       </div>
 
-      {module.id === "bim" && token && (
+      {isInteractiveWorkspace && token && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs">
             <div className="flex flex-wrap items-center gap-3">
@@ -131,24 +148,110 @@ export function ModuleWorkspacePage({ module }: ModuleWorkspacePageProps) {
           </div>
 
           {resolvedProjectId ? (
-            <BimWorkspace
-              projectId={resolvedProjectId}
-              revisionId={resolvedRevisionId}
-              token={token}
-              onModelUpdated={() => {
-                queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
-                queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
-              }}
-            />
+            module.id === "bim" ? (
+              <BimWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                onModelUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : module.id === "gis" ? (
+              <GisWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : module.id === "qto_cost" ? (
+              <QtoCostWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : module.id === "schedule_4d" ? (
+              <Schedule4dWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : module.id === "ai_assistant" ? (
+              <AiAssistantWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : module.id === "coordination" ? (
+              <CoordinationWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : module.id === "reporting" ? (
+              <ReportingWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                userRole={user?.global_role ?? null}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            ) : (
+              <StructuralWorkspace
+                projectId={resolvedProjectId}
+                revisionId={resolvedRevisionId}
+                token={token}
+                userRole={user?.global_role ?? null}
+                onDataUpdated={() => {
+                  queryClient.invalidateQueries({ queryKey: ["project-summary", resolvedProjectId] });
+                  queryClient.invalidateQueries({ queryKey: ["project-audit", resolvedProjectId] });
+                }}
+              />
+            )
           ) : (
             <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-8 text-center text-sm text-slate-400">
-              Create or select a commercial building project to generate or upload an IFC4 model.
+              {module.id === "bim"
+                ? "Create or select a commercial building project to generate or upload an IFC4 model."
+                : module.id === "gis"
+                  ? "Create or select a project to import site boundaries, inspect CRS, and visualize parcels on the map."
+                  : module.id === "qto_cost"
+                    ? "Create or select a project to extract IFC quantities, manage versioned rate catalogs, and export indicative BOQ reports."
+                    : module.id === "schedule_4d"
+                      ? "Create or select a project to build construction schedules, inspect the Gantt chart, validate logic, run OR-Tools resource leveling, and map IFC elements."
+                      : module.id === "ai_assistant"
+                        ? "Create or select a project to open the grounded CivilAI AI Engineering Assistant."
+                        : module.id === "reporting"
+                          ? "Create or select a project to generate and download PDF, XLSX, CSV, JSON, and HTML engineering reports."
+                          : "Create or select a project to prepare a structural model, validate inputs, run analysis, generate reports, and review approvals."}
             </div>
           )}
         </section>
       )}
 
-      {module.id !== "bim" && (
+      {!isInteractiveWorkspace && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-xs text-amber-200">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <span>

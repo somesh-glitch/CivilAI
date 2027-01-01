@@ -1,27 +1,48 @@
-"""FastAPI router for deterministic structural checks and honest 501 integration stubs.
+"""FastAPI router for structural model validation, DSM analysis, runs, reports, and honest 501 stubs.
 
 Note: `/opensees/analyze` already exists in `app.main` and is intentionally not duplicated here.
 """
 
 from __future__ import annotations
 
+from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.deps import get_current_user, record_audit_event, require_project_role
 from app.core.errors import CivilAIError
 from app.modules.projects.models import Element, ProjectRevision, User
-from app.modules.structural.schemas import Beam2DCheckRequest, TributaryLoadRequest
+from app.modules.structural.frame_solver import (
+    build_demonstration_models,
+    validate_structural_model,
+)
+from app.modules.structural.schemas import (
+    Beam2DCheckRequest,
+    DemonstrationModelResponse,
+    EngineCapabilitiesResponse,
+    ModelValidationResponse,
+    StructuralModelRequest,
+    StructuralRunSummary,
+    TributaryLoadRequest,
+)
 from app.modules.structural.service import (
     EquilibriumCheckError,
+    ModelValidationFailedError,
     check_determinate_beam_2d,
+    classify_result_label,
     compile_tributary_gravity_loads,
+    generate_calculation_report_html,
+    generate_calculation_report_markdown,
+    get_engine_capabilities,
+    run_frame_2d_analysis,
 )
-from app.modules.validation.models import CalcRun, CalcRunElement
+from app.modules.validation.models import ApprovalRecord, CalcRun, CalcRunElement
+from app.modules.validation.service import build_calc_run_response, get_calc_run_or_404
 from app.shared.enums import ModuleName, UserRole
 from app.shared.envelope import CalculationEnvelope
 from app.shared.units import UnitValidationError
@@ -96,7 +117,7 @@ def _persist_calc_run(
         executed_at=envelope.executed_at,
     )
     db.add(run)
-    for element_id in envelope.linked_element_ids:
+    for element_id in dict.fromkeys(envelope.linked_element_ids):
         db.add(CalcRunElement(calc_run_id=run.id, element_id=element_id))
 
     record_audit_event(
@@ -114,9 +135,255 @@ def _persist_calc_run(
             "inputs_hash": envelope.inputs_hash,
             "validation_status": envelope.validation_status.value,
             "is_safety_critical": envelope.is_safety_critical,
+            "is_synthetic_demo": envelope.is_synthetic_demo,
         },
     )
     db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Engine capabilities & explicitly labeled demonstration models
+# ---------------------------------------------------------------------------
+
+
+@router.get("/engines", response_model=EngineCapabilitiesResponse)
+def list_engine_capabilities(
+    project_id: UUID,
+    revision_id: UUID,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> EngineCapabilitiesResponse:
+    """Report live runtime availability of NumPy/SciPy DSM, Pint, OpenSeesPy, and code design."""
+    require_project_role(db, project_id=project_id, user=current_user)
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    return get_engine_capabilities()
+
+
+@router.get("/demonstrations", response_model=list[DemonstrationModelResponse])
+def list_demonstration_models(
+    project_id: UUID,
+    revision_id: UUID,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> list[DemonstrationModelResponse]:
+    """Return clearly scoped synthetic DEMONSTRATION models (opt-in only, never auto-run)."""
+    require_project_role(db, project_id=project_id, user=current_user)
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    return build_demonstration_models()
+
+
+# ---------------------------------------------------------------------------
+# Stage 2: Input validation  |  Stage 3: Analysis execution (2D Frame DSM)
+# ---------------------------------------------------------------------------
+
+
+@router.post("/model/validate", response_model=ModelValidationResponse)
+def validate_model_endpoint(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: StructuralModelRequest,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> ModelValidationResponse:
+    """Stage 2: Validate completeness, Pint units, geometry, connectivity, and static stability."""
+    require_project_role(db, project_id=project_id, user=current_user)
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    report, _ = validate_structural_model(payload)
+    return report
+
+
+@router.post("/model/analyze", response_model=CalculationEnvelope)
+def analyze_frame_model_endpoint(
+    project_id: UUID,
+    revision_id: UUID,
+    payload: StructuralModelRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> CalculationEnvelope:
+    """Stage 3: Solve a validated 2D structural model via NumPy/SciPy Direct Stiffness Method."""
+    require_project_role(
+        db,
+        project_id=project_id,
+        user=current_user,
+        allowed_roles={UserRole.ENGINEER, UserRole.COORDINATOR, UserRole.OWNER},
+    )
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+
+    linked_ids = [m.linked_element_id for m in payload.members if m.linked_element_id is not None]
+    _validate_linked_elements(db, project_id=project_id, element_ids=linked_ids)
+
+    try:
+        envelope = run_frame_2d_analysis(
+            project_id=project_id,
+            revision_id=revision_id,
+            payload=payload,
+            executed_by=current_user.id,
+        )
+    except ModelValidationFailedError as exc:
+        raise CivilAIError(
+            status_code=400,
+            error_code="MODEL_VALIDATION_FAILED",
+            message="Structural model failed Stage 2 validation checks; resolve errors before running analysis.",
+            details=exc.validation_payload,
+            recoverable=True,
+        ) from exc
+    except (UnitValidationError, ValueError) as exc:
+        raise CivilAIError(
+            status_code=400,
+            error_code="UNIT_VALIDATION_ERROR",
+            message=str(exc),
+            details={"module": "structural", "check": "frame-2d-dsm"},
+            recoverable=True,
+        ) from exc
+    except (EquilibriumCheckError, RuntimeError) as exc:
+        raise CivilAIError(
+            status_code=500,
+            error_code="VERIFICATION_FAILED",
+            message=str(exc),
+            details={"module": "structural", "check": "frame-2d-dsm"},
+            recoverable=False,
+        ) from exc
+
+    _persist_calc_run(
+        db,
+        request=request,
+        actor=current_user,
+        envelope=envelope,
+        action="structural.frame_2d_analyzed",
+    )
+    return envelope
+
+
+# ---------------------------------------------------------------------------
+# Stage 4: Stored runs list & calculation reports
+# ---------------------------------------------------------------------------
+
+
+@router.get("/runs", response_model=list[StructuralRunSummary])
+def list_structural_runs(
+    project_id: UUID,
+    revision_id: UUID,
+    include_all_revisions: bool = Query(default=False),
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+) -> list[StructuralRunSummary]:
+    """List persisted structural calculation runs with honest classification labels."""
+    require_project_role(db, project_id=project_id, user=current_user)
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+
+    stmt = select(CalcRun).where(
+        CalcRun.project_id == project_id,
+        CalcRun.module == ModuleName.STRUCTURAL,
+    )
+    if not include_all_revisions:
+        stmt = stmt.where(CalcRun.revision_id == revision_id)
+    runs = list(db.scalars(stmt.order_by(desc(CalcRun.executed_at)).limit(limit)).all())
+
+    summaries: list[StructuralRunSummary] = []
+    for run in runs:
+        latest_ap = db.scalar(
+            select(ApprovalRecord)
+            .where(ApprovalRecord.calc_run_id == run.id)
+            .order_by(desc(ApprovalRecord.decided_at))
+            .limit(1)
+        )
+        outputs = run.outputs_json or {}
+        inputs = run.inputs_json or {}
+        model_name_raw = inputs.get("model_name")
+        model_name = (
+            model_name_raw.get("value")
+            if isinstance(model_name_raw, dict)
+            else model_name_raw
+        )
+        ind_raw = outputs.get("independent_check")
+        ind_val = ind_raw.get("value") if isinstance(ind_raw, dict) else ind_raw
+        has_ind = isinstance(ind_val, dict)
+        ind_passed = bool(ind_val.get("passed")) if has_ind else None
+
+        summaries.append(
+            StructuralRunSummary(
+                calc_run_id=run.id,
+                project_id=run.project_id,
+                revision_id=run.revision_id,
+                method_name=run.method_name,
+                method_version=run.method_version,
+                software_engine=run.software_engine,
+                model_name=str(model_name) if model_name is not None else None,
+                result_classification=classify_result_label(
+                    is_synthetic_demo=run.is_synthetic_demo,
+                    validation_status=run.validation_status,
+                    outputs=outputs,
+                ),
+                validation_status=run.validation_status,
+                is_safety_critical=run.is_safety_critical,
+                is_synthetic_demo=run.is_synthetic_demo,
+                has_independent_check=has_ind,
+                independent_check_passed=ind_passed,
+                warning_count=len(run.warnings_json or []),
+                inputs_hash=run.inputs_hash,
+                executed_by=run.executed_by,
+                executed_at=run.executed_at,
+                latest_approval_decision=latest_ap.decision if latest_ap else None,
+                latest_reviewer_role=latest_ap.reviewer_role.value if latest_ap else None,
+                latest_decided_at=latest_ap.decided_at if latest_ap else None,
+            )
+        )
+    return summaries
+
+
+@router.get("/runs/{calc_run_id}/report")
+def get_structural_run_report(
+    project_id: UUID,
+    revision_id: UUID,
+    calc_run_id: UUID,
+    format: Literal["html", "markdown", "json"] = Query(default="html"),
+    current_user: User = Depends(get_current_user),  # noqa: B008
+    db: Session = Depends(get_db),  # noqa: B008
+):
+    """Export a self-contained structural calculation report (HTML, Markdown, or JSON)."""
+    require_project_role(db, project_id=project_id, user=current_user)
+    _ensure_revision_exists(db, project_id=project_id, revision_id=revision_id)
+    calc_run = get_calc_run_or_404(db, project_id=project_id, calc_run_id=calc_run_id)
+    if calc_run.module != ModuleName.STRUCTURAL:
+        raise CivilAIError(
+            status_code=404,
+            error_code="CALC_RUN_NOT_FOUND",
+            message="Structural calculation run not found in this project.",
+        )
+    resp = build_calc_run_response(db, calc_run)
+
+    if format == "json":
+        payload = resp.model_dump(mode="json")
+        payload["result_classification"] = classify_result_label(
+            is_synthetic_demo=resp.is_synthetic_demo,
+            validation_status=resp.validation_status,
+            outputs=resp.outputs,
+        ).value
+        return payload
+    if format == "markdown":
+        md = generate_calculation_report_markdown(resp)
+        return PlainTextResponse(
+            content=md,
+            media_type="text/markdown; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="structural-report-{calc_run_id}.md"',
+                "X-Inputs-SHA256": resp.inputs_hash,
+            },
+        )
+    html_doc = generate_calculation_report_html(resp)
+    return HTMLResponse(
+        content=html_doc,
+        headers={
+            "X-Inputs-SHA256": resp.inputs_hash,
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# Existing determinate quick-check routes (backward-compatible)
+# ---------------------------------------------------------------------------
 
 
 @router.post("/checks/beam-2d", response_model=CalculationEnvelope)

@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "name": "DEMO_Site_Parcel_UTM43N_SYNTHETIC",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::32643"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "DEMO Parcel 100m x 50m (SYNTHETIC)",
+        "data_origin": "SYNTHETIC_DEMO",
+        "is_synthetic_demo": true,
+        "notice": "SYNTHETIC DEMONSTRATION BOUNDARY — NOT A SURVEY OR CADASTRAL PARCEL"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [500000.0, 2000000.0],
+            [500100.0, 2000000.0],
+            [500100.0, 2000050.0],
+            [500000.0, 2000050.0],
+            [500000.0, 2000000.0]
+          ]
+        ]
+      }
+    }
+  ]
+}
